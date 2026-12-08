@@ -76,14 +76,6 @@ dt{color:var(--muted)}dd{margin:0}
 <h1>Gee Cablevision</h1>
 </div>
 <p>Log in with your account</p>
-<label>Choose saved server
-<select id="serverPreset">
-<option value="">Select a server…</option>
-<option value="http://gotdark.org:80">Server 1 — gotdark.org</option>
-<option value="http://138.199.41.89:22161">Server 2 — 138.199.41.89</option>
-<option value="custom">Enter another server manually</option>
-</select>
-</label>
 <label>Server URL<input id="srv" type="url" placeholder="http://example.com:8080" required></label>
 <label>Username<input id="usr" type="text" autocomplete="username" required></label>
 <label>Password<input id="pwd" type="password" autocomplete="current-password" required></label>
@@ -160,7 +152,6 @@ async function api(action,extra){
   return r.json();
 }
 function norm(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='http://'+u;return u.replace(/\/+$/,'')}
-$('serverPreset').onchange=e=>{if(e.target.value&&e.target.value!=='custom')$('srv').value=e.target.value; if(e.target.value==='custom')$('srv').focus();};
 
 $('lf').onsubmit=async e=>{
   e.preventDefault();
@@ -376,7 +367,7 @@ v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>4000){lastSave=Date.now();LS.
 function trailerId(value){
   if(!value)return '';
   const raw=String(value).trim();
-  if(/^[\w-]{11}$/.test(raw))return raw;
+  if(/^[\\w-]{11}$/.test(raw))return raw;
   try{
     const u=new URL(raw);
     if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';
@@ -393,9 +384,7 @@ async function watchTrailer(it){
   $('tm').hidden=false;$('tt').textContent=it.name+' — Official Trailer';
   $('tv').removeAttribute('src');say($('tmsg'),'Finding the official trailer…');
   try{
-    const data=it.t==='m'
-      ? await api('get_vod_info',{vod_id:it.id})
-      : await api('get_series_info',{series_id:it.id});
+    const data=it.t==='m'?await api('get_vod_info',{vod_id:it.id}):await api('get_series_info',{series_id:it.id});
     const info=(data&&data.info)||{};
     const id=trailerId(info.youtube_trailer||info.trailer||data.youtube_trailer);
     if(!id)throw new Error('No official trailer is listed for this title.');
@@ -403,9 +392,7 @@ async function watchTrailer(it){
     say($('tmsg'),'Playing the trailer supplied in the title information.');
   }catch(err){say($('tmsg'),err.message||'The trailer could not be loaded.',true)}
 }
-function closeTrailer(){
-  $('tv').removeAttribute('src');$('tm').hidden=true;
-}
+function closeTrailer(){$('tv').removeAttribute('src');$('tm').hidden=true;}
 $('tc').onclick=closeTrailer;
 
 async function openItem(it){
