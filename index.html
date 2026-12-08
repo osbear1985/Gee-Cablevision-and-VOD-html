@@ -367,7 +367,7 @@ v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>4000){lastSave=Date.now();LS.
 function trailerId(value){
   if(!value)return '';
   const raw=String(value).trim();
-  if(/^[\\w-]{11}$/.test(raw))return raw;
+  if(/^[\w-]{11}$/.test(raw))return raw;
   try{
     const u=new URL(raw);
     if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';
