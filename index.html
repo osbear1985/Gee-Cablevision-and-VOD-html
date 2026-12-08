@@ -16,6 +16,8 @@ button{cursor:pointer;padding:12px 20px;border-radius:10px;border:1px solid var(
 button:hover{background:linear-gradient(#1469b5,#0d4378)}
 button.ghost{background:var(--panel);border-color:var(--line);box-shadow:none;font-weight:500;color:var(--text)}
 button.ghost:hover{border-color:var(--glow)}
+.trailer-btn{display:block;margin:6px auto 0;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:rgba(8,24,42,.8);box-shadow:none;color:var(--muted);font-size:.72rem;font-weight:500}
+.trailer-btn:hover{border-color:var(--glow);color:var(--core)}
 :focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 .logo{width:52px;height:52px;flex:none}
 h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);font-weight:700;text-shadow:0 0 18px rgba(42,168,255,.7)}
@@ -128,6 +130,14 @@ dt{color:var(--muted)}dd{margin:0}
 </div>
 </div>
 
+<div class="modal" id="tm" hidden role="dialog" aria-modal="true" aria-label="Official trailer">
+<div class="panel">
+<div class="top"><h2 id="tt">Official trailer</h2><button class="ghost" id="tc" type="button">Close</button></div>
+<iframe id="tv" title="Official movie or series trailer" width="100%" style="aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;background:#000" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<p class="msg" id="tmsg" role="status"></p>
+</div>
+</div>
+
 <div class="modal" id="am" hidden role="dialog" aria-modal="true" aria-label="Account information">
 <div class="panel card" style="margin-top:8vh">
 <div class="top"><h2>Account information</h2><button class="ghost" id="ac" type="button">Close</button></div>
@@ -215,7 +225,14 @@ function render(){
     const sp=document.createElement('span');sp.textContent=it.name;
     b.append(im,sp);b.onclick=()=>openItem(it);
     const st=document.createElement('button');st.className='star';st.type='button';st.textContent=isFav(it)?'★':'☆';st.setAttribute('aria-label',isFav(it)?'Remove favorite':'Add favorite');st.onclick=e=>{e.stopPropagation();toggleFav(it)};
-    w.append(b,st);g.appendChild(w);
+    w.append(b,st);
+    if(it.t==='m'||it.t==='s'){
+      const tr=document.createElement('button');tr.type='button';tr.className='trailer-btn';tr.textContent='▶ Watch Trailer';
+      tr.setAttribute('aria-label','Watch official trailer for '+it.name);
+      tr.onclick=e=>{e.stopPropagation();watchTrailer(it)};
+      w.appendChild(tr);
+    }
+    g.appendChild(w);
   });
   $('more').hidden=list.length<=S.lim;
 }
@@ -356,6 +373,41 @@ function buildGuide(){
 }
 $('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true};
 v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>4000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
+function trailerId(value){
+  if(!value)return '';
+  const raw=String(value).trim();
+  if(/^[\w-]{11}$/.test(raw))return raw;
+  try{
+    const u=new URL(raw);
+    if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';
+    if(u.hostname.includes('youtube.com')){
+      if(u.searchParams.get('v'))return u.searchParams.get('v');
+      const parts=u.pathname.split('/').filter(Boolean);
+      const i=parts.findIndex(x=>['embed','shorts','live'].includes(x));
+      if(i>=0)return parts[i+1]||'';
+    }
+  }catch(e){}
+  return '';
+}
+async function watchTrailer(it){
+  $('tm').hidden=false;$('tt').textContent=it.name+' — Official Trailer';
+  $('tv').removeAttribute('src');say($('tmsg'),'Finding the official trailer…');
+  try{
+    const data=it.t==='m'
+      ? await api('get_vod_info',{vod_id:it.id})
+      : await api('get_series_info',{series_id:it.id});
+    const info=(data&&data.info)||{};
+    const id=trailerId(info.youtube_trailer||info.trailer||data.youtube_trailer);
+    if(!id)throw new Error('No official trailer is listed for this title.');
+    $('tv').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
+    say($('tmsg'),'Playing the trailer supplied in the title information.');
+  }catch(err){say($('tmsg'),err.message||'The trailer could not be loaded.',true)}
+}
+function closeTrailer(){
+  $('tv').removeAttribute('src');$('tm').hidden=true;
+}
+$('tc').onclick=closeTrailer;
+
 async function openItem(it){
   $('pm').hidden=false;$('eps').textContent='';
   if(it.t==='l'){playLive(it);return}
@@ -393,7 +445,7 @@ $('acct').onclick=()=>{
 };
 $('ac').onclick=()=>$('am').hidden=true;
 $('out').onclick=()=>{LS.del('gee-login');closePlayer();$('gm').hidden=true;$('app').hidden=true;$('login').hidden=false;$('pwd').value='';say($('lmsg'),'')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pm').hidden)closePlayer();else if(!$('gm').hidden)$('gm').hidden=true;else $('am').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tm').hidden)closeTrailer();else if(!$('pm').hidden)closePlayer();else if(!$('gm').hidden)$('gm').hidden=true;else $('am').hidden=true}});
 
 const saved=LS.get('gee-login',null);
 if(saved){$('srv').value=saved.srv;$('usr').value=saved.u;$('pwd').value=saved.p;$('rem').checked=true}
