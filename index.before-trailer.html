@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!-- Backup of the original index.html before the discreet trailer-option update. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gee Cablevision</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020a14;--panel:#08182a;--line:#16406a;--glow:#2aa8ff;--core:#bfeaff;--text:#e6f4ff;--muted:#7fa3c2;--err:#ff7b8a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#0b2a4d 0%,var(--bg) 60%) fixed;color:var(--text);font-family:Outfit,system-ui,sans-serif}
+button,input,select{font:inherit;color:var(--text)}
+input,select{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:0}
+button{cursor:pointer;padding:12px 20px;border-radius:10px;border:1px solid var(--glow);background:linear-gradient(#0f4f8c,#0a3560);color:var(--core);font-weight:700;box-shadow:0 0 14px rgba(42,168,255,.4)}
+button:hover{background:linear-gradient(#1469b5,#0d4378)}
+button.ghost{background:var(--panel);border-color:var(--line);box-shadow:none;font-weight:500;color:var(--text)}
+button.ghost:hover{border-color:var(--glow)}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.logo{width:52px;height:52px;flex:none}
+h1{margin:0;font-size:clamp(1.4rem,4vw,2rem);font-weight:700;text-shadow:0 0 18px rgba(42,168,255,.7)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:min(420px,100%);background:rgba(8,24,42,.85);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 0 50px rgba(42,168,255,.2)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.card p{color:var(--muted);margin:4px 0 18px}
+.card label{display:block;margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.card input[type=text],.card input[type=password],.card input[type=url]{width:100%;margin-top:4px;color:var(--text)}
+.chk{display:flex!important;gap:8px;align-items:center}
+.card button[type=submit]{width:100%;margin-top:8px}
+.msg{min-height:1.3em;margin:10px 0 0;color:var(--muted);font-size:.9rem}
+.msg.err{color:var(--err)}
+header{display:flex;align-items:center;gap:12px;padding:14px clamp(14px,3vw,32px);flex-wrap:wrap}
+header .sp{flex:1}
+header input{flex:0 1 260px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:0 clamp(14px,3vw,32px)}
+nav button[aria-pressed=true]{background:linear-gradient(#1469b5,#0d4378);border-color:var(--glow);color:var(--core);font-weight:700}
+.bar{display:flex;gap:10px;align-items:center;padding:14px clamp(14px,3vw,32px) 0;color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:16px clamp(14px,3vw,32px)}
+.tile{padding:0;display:block;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:none;position:relative}
+.tile:hover,.tile:focus-visible{border-color:var(--glow);box-shadow:0 0 18px rgba(42,168,255,.5)}
+.tile img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#06111f}
+.tile span{display:block;padding:8px 10px;font-size:.85rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(2,10,20,.75);box-shadow:none;font-size:1.1rem;color:var(--core)}
+.more{display:block;margin:0 auto 32px}
+.empty{padding:30px clamp(14px,3vw,32px);color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(2,10,20,.92);overflow:auto;padding:clamp(12px,3vw,32px);z-index:5}
+.panel{max-width:960px;margin:0 auto}
+.panel video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px rgba(42,168,255,.25)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top h2{flex:1;margin:0;font-size:1.2rem;font-weight:500}
+#eps{margin-top:14px}
+#eps h3{margin:16px 0 8px;font-size:1rem;font-weight:500;color:var(--muted)}
+#eps .row{display:flex;flex-wrap:wrap;gap:8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0}
+dt{color:var(--muted)}dd{margin:0}
+.progs{display:grid;gap:6px}
+.prog{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.9rem}
+.prog.now{border-color:var(--glow);box-shadow:0 0 14px rgba(42,168,255,.35)}
+.prog b{color:var(--core);font-weight:500;margin-right:8px}
+.prog small{display:block;color:var(--muted);margin-top:2px}
+.grow{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;font-weight:500}
+.grow img{width:56px;height:56px;object-fit:contain;background:#06111f;border-radius:8px}
+.grow .n{display:block;font-weight:700}
+.grow .l{display:block;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow .pg{height:3px;background:var(--line);border-radius:2px;margin-top:4px}
+.grow .pg i{display:block;height:100%;background:var(--glow);border-radius:2px}
+</style>
+</head>
+<body>
+<section id="login">
+<form class="card" id="lf">
+<div class="brand">
+<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M152 64A60 60 0 1 0 160 108L108 108" stroke="#1678ff" stroke-width="22" filter="url(#b1)" opacity=".9"/><path d="M152 64A60 60 0 1 0 160 108L108 108" stroke="#2aa8ff" stroke-width="9" filter="url(#b2)"/><path d="M152 64A60 60 0 1 0 160 108L108 108" stroke="#bfeaff" stroke-width="3.5"/></g><g stroke="#fff" stroke-width="2" stroke-linecap="round" filter="url(#b2)"><path d="M152 48V80M136 64H168M141 53L163 75M163 53L141 75"/></g><circle cx="152" cy="64" r="4" fill="#fff"/></svg>
+<h1>Gee Cablevision</h1>
+</div>
+<p>Log in with your account</p>
+<label>Choose saved server
+<select id="serverPreset">
+<option value="">Select a server…</option>
+<option value="http://gotdark.org:80">Server 1 — gotdark.org</option>
+<option value="http://138.199.41.89:22161">Server 2 — 138.199.41.89</option>
+<option value="custom">Enter another server manually</option>
+</select>
+</label>
+<label>Server URL<input id="srv" type="url" placeholder="http://example.com:8080" required></label>
+<label>Username<input id="usr" type="text" autocomplete="username" required></label>
+<label>Password<input id="pwd" type="password" autocomplete="current-password" required></label>
+<label class="chk"><input id="rem" type="checkbox"> Remember me</label>
+<button type="submit">Log in</button>
+<p class="msg" id="lmsg" role="status"></p>
+</form>
+</section>
+
+<section id="app" hidden>
+<header>
+<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M152 64A60 60 0 1 0 160 108L108 108" stroke="#2aa8ff" stroke-width="14" opacity=".6"/><path d="M152 64A60 60 0 1 0 160 108L108 108" stroke="#bfeaff" stroke-width="4"/></g></svg>
+<h1>Gee Cablevision</h1>
+<span class="sp"></span>
+<input id="q" type="search" placeholder="Search titles" aria-label="Search titles">
+<button class="ghost" id="acct" type="button">Account</button>
+<button class="ghost" id="out" type="button">Log out</button>
+</header>
+<nav aria-label="Library">
+<button class="ghost" data-tab="m" aria-pressed="true">Movies</button>
+<button class="ghost" data-tab="s" aria-pressed="false">Series</button>
+<button class="ghost" data-tab="l" aria-pressed="false">Live TV</button>
+<button class="ghost" id="gd" type="button">Guide</button>
+<button class="ghost" data-tab="f" aria-pressed="false">Favorites</button>
+</nav>
+<div class="bar"><label for="cat">Category</label><select id="cat" aria-label="Category"><option value="">All categories</option></select><span id="count"></span></div>
+<div id="grid"></div>
+<button class="ghost more" id="more" hidden>Show more</button>
+</section>
+
+<div class="modal" id="gm" hidden role="dialog" aria-modal="true" aria-label="TV guide">
+<div class="panel">
+<div class="top"><h2>TV guide</h2><button class="ghost" id="gc" type="button">Close</button></div>
+<div id="gl"></div>
+</div>
+</div>
+
+<div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
+<div class="panel">
+<div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
+<video id="v" controls playsinline></video>
+<p class="msg" id="pmsg" role="status"></p>
+<div id="eps"></div>
+</div>
+</div>
+
+<div class="modal" id="am" hidden role="dialog" aria-modal="true" aria-label="Account information">
+<div class="panel card" style="margin-top:8vh">
+<div class="top"><h2>Account information</h2><button class="ghost" id="ac" type="button">Close</button></div>
+<dl id="ai"></dl>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const S={srv:'',u:'',p:'',tab:'m',cat:'',q:'',lim:60,m:[],s:[],l:[],list:[],cats:{m:[],s:[],l:[]},favs:[]};
+const LS={get(k,d){try{const x=localStorage.getItem(k);return x==null?d:JSON.parse(x)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+function say(el,t,e){el.textContent=t;el.className='msg'+(e?' err':'')}
+async function api(action,extra){
+  const p=new URLSearchParams({username:S.u,password:S.p});
+  if(action)p.set('action',action);
+  for(const k in (extra||{}))p.set(k,extra[k]);
+  const r=await fetch(S.srv+'/player_api.php?'+p);
+  if(!r.ok)throw new Error('Server answered '+r.status);
+  return r.json();
+}
+function norm(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='http://'+u;return u.replace(/\/+$/,'')}
+$('serverPreset').onchange=e=>{if(e.target.value&&e.target.value!=='custom')$('srv').value=e.target.value; if(e.target.value==='custom')$('srv').focus();};
+
+$('lf').onsubmit=async e=>{
+  e.preventDefault();
+  S.srv=norm($('srv').value);S.u=$('usr').value.trim();S.p=$('pwd').value;
+  say($('lmsg'),'Logging in…');
+  try{
+    const d=await api();
+    if(!d||!d.user_info||d.user_info.auth===0)throw new Error('Wrong username or password.');
+    S.info=d.user_info;
+    if($('rem').checked)LS.set('gee-login',{srv:S.srv,u:S.u,p:S.p});else LS.del('gee-login');
+    await start();
+  }catch(err){
+    say($('lmsg'),(err instanceof TypeError)?'Could not reach the server. Check the URL. If it is right, the server may block web pages (CORS); the Android app avoids this.':err.message,true);
+  }
+};
+
+async function start(){
+  say($('lmsg'),'Loading library…');
+  try{
+    const arr=x=>Array.isArray(x)?x:[];
+    const [mc,sc,m,s,lc,ls]=await Promise.all([api('get_vod_categories'),api('get_series_categories'),api('get_vod_streams'),api('get_series'),api('get_live_categories').catch(()=>[]),api('get_live_streams').catch(()=>[])]);
+    S.cats.m=mc||[];S.cats.s=sc||[];S.cats.l=arr(lc);
+    S.m=(m||[]).map(x=>({t:'m',id:x.stream_id,name:x.name||'',img:x.stream_icon,cat:String(x.category_id),ext:x.container_extension||'mp4'}));
+    S.s=(s||[]).map(x=>({t:'s',id:x.series_id,name:x.name||'',img:x.cover,cat:String(x.category_id)}));
+    S.l=arr(ls).map(x=>({t:'l',id:x.stream_id,name:x.name||'',img:x.stream_icon,cat:String(x.category_id)}));
+    S.favs=LS.get('gee-favs:'+S.srv+S.u,[]);
+    $('login').hidden=true;$('app').hidden=false;
+    setTab('m');
+  }catch(err){say($('lmsg'),'Logged in, but the library failed to load: '+err.message,true)}
+}
+
+function fillCats(){
+  const sel=$('cat');sel.textContent='';
+  const o=document.createElement('option');o.value='';o.textContent='All categories';sel.appendChild(o);
+  const list=S.tab==='f'?[]:S.cats[S.tab];
+  list.forEach(c=>{const x=document.createElement('option');x.value=String(c.category_id);x.textContent=c.category_name;sel.appendChild(x)});
+  sel.disabled=S.tab==='f';sel.value=S.cat;
+}
+function setTab(t){
+  S.tab=t;S.cat='';S.lim=60;
+  document.querySelectorAll('nav button[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));
+  fillCats();render();
+}
+const isFav=it=>S.favs.some(f=>f.t===it.t&&f.id===it.id);
+function toggleFav(it){
+  S.favs=isFav(it)?S.favs.filter(f=>!(f.t===it.t&&f.id===it.id)):[...S.favs,{t:it.t,id:it.id}];
+  LS.set('gee-favs:'+S.srv+S.u,S.favs);render();
+}
+function render(){
+  let list=S.tab==='f'?[...S.m,...S.s,...S.l].filter(isFav):S[S.tab];
+  if(S.cat)list=list.filter(i=>i.cat===S.cat);
+  const q=S.q.toLowerCase();if(q)list=list.filter(i=>i.name.toLowerCase().includes(q));
+  S.list=list;
+  const g=$('grid');g.textContent='';
+  $('count').textContent=list.length+(S.tab==='l'?' channels':' titles');
+  if(!list.length){const d=document.createElement('p');d.className='empty';d.textContent=S.tab==='f'?'No favorites yet. Tap the star on a title to save it here.':'No titles match. Try another category or search.';g.replaceWith(d);d.id='grid';$('more').hidden=true;return}
+  if(g.tagName==='P'){}
+  list.slice(0,S.lim).forEach(it=>{
+    const w=document.createElement('div');w.style.position='relative';
+    const b=document.createElement('button');b.className='tile';b.type='button';b.style.width='100%';
+    const im=document.createElement('img');im.loading='lazy';im.alt='';if(it.img)im.src=it.img;im.onerror=()=>{im.removeAttribute('src')};if(it.t==='l'){im.style.objectFit='contain';im.style.padding='12px'}
+    const sp=document.createElement('span');sp.textContent=it.name;
+    b.append(im,sp);b.onclick=()=>openItem(it);
+    const st=document.createElement('button');st.className='star';st.type='button';st.textContent=isFav(it)?'★':'☆';st.setAttribute('aria-label',isFav(it)?'Remove favorite':'Add favorite');st.onclick=e=>{e.stopPropagation();toggleFav(it)};
+    w.append(b,st);g.appendChild(w);
+  });
+  $('more').hidden=list.length<=S.lim;
+}
+// grid may have been replaced by an empty message; restore it when needed
+const _render=render;
+render=function(){const cur=$('grid');if(cur.tagName==='P'){const d=document.createElement('div');d.id='grid';cur.replaceWith(d)}_render()};
+
+$('q').oninput=e=>{S.q=e.target.value;S.lim=60;render()};
+$('cat').onchange=e=>{S.cat=e.target.value;S.lim=60;render()};
+$('more').onclick=()=>{S.lim+=60;render()};
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+const v=$('v');let curUrl=null,lastSave=0;
+let eng=null,tries=[],gen=0,failMsg='',aw=0,lastLive=null,gio=null,glim=40;
+const loaded={};
+const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete loaded[src];no(new Error('load'))};document.head.appendChild(sc)}));
+const HLS_JS='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';
+const TS_JS='https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';
+function killEng(){gen++;if(eng){try{eng.destroy()}catch(e){}eng=null}}
+function next(){
+  const a=tries.shift();
+  if(!a){say($('pmsg'),failMsg,true);return}
+  killEng();const g=gen;
+  say($('pmsg'),a.note||'');
+  a.run(()=>{if(g===gen)next()},g);
+}
+const nat=(url,t)=>({run(fail){
+  v.onerror=fail;v.onloadedmetadata=()=>{if(t>5&&isFinite(v.duration))v.currentTime=t};
+  v.src=url;v.play().catch(()=>{});
+}});
+const viaHls=(url,t,note)=>({note,async run(fail,g){
+  try{await loadScript(HLS_JS)}catch(e){return fail()}
+  if(g!==gen)return;
+  if(window.Hls&&Hls.isSupported()){
+    const h=new Hls(t>5?{startPosition:t}:{});eng=h;
+    h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()});
+    h.on(Hls.Events.MANIFEST_PARSED,()=>{v.play().catch(()=>{})});
+    h.loadSource(url);h.attachMedia(v);
+  }else if(v.canPlayType('application/vnd.apple.mpegurl')){
+    v.onerror=fail;v.src=url;v.play().catch(()=>{});
+  }else fail();
+}});
+const viaTs=(url,note)=>({note,async run(fail,g){
+  try{await loadScript(TS_JS)}catch(e){return fail()}
+  if(g!==gen)return;
+  if(!(window.mpegts&&mpegts.isSupported()))return fail();
+  const pl=mpegts.createPlayer({type:'mpegts',isLive:true,url});eng=pl;
+  pl.on(mpegts.Events.ERROR,()=>fail());
+  pl.attachMediaElement(v);pl.load();
+  try{const r=pl.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}});
+function noSound(){
+  if(v.paused||v.muted||v.volume===0||v.currentTime<2||v.webkitAudioDecodedByteCount!==0)return;
+  if(tries.length)next();else say($('pmsg'),'Playing, but no sound was detected. The audio format of this file (such as AC3 or DTS) is probably not supported by the browser.',true);
+}
+v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
+function play(url,title,alt){
+  curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
+  const t=LS.get('gee-pos:'+url,0);
+  tries=[nat(url,t)];if(alt)tries.push(viaHls(alt,t,'Trying a compatible stream…'));
+  failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app or an external player.';
+  next();
+}
+function playLive(it){
+  curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
+  const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
+  tries=[viaHls(b+'.m3u8',0,'Connecting…'),viaTs(b+'.ts','Trying another stream type…')];
+  failMsg='This channel could not be played. The server may not offer a browser-friendly stream for it.';
+  next();liveInfo(it);
+}
+const b64=x=>{try{return new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0)))}catch(e){return x||''}};
+const hm=t=>new Date(t*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const epgC={};
+async function epg(id,n){
+  const k=id+':'+n,c=epgC[k];
+  if(c&&Date.now()-c.at<120000)return c.v;
+  let out=[];
+  try{const d=await api('get_short_epg',{stream_id:id,limit:n});out=((d&&d.epg_listings)||[]).map(x=>({title:b64(x.title),desc:b64(x.description),s:Number(x.start_timestamp)||Date.parse(x.start)/1000,e:Number(x.stop_timestamp)||Date.parse(x.end)/1000})).filter(x=>x.e)}catch(e){}
+  epgC[k]={at:Date.now(),v:out};return out;
+}
+async function liveInfo(it){
+  const box=$('eps');box.textContent='';
+  const row=document.createElement('div');row.className='row';
+  const mk=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=t;b.onclick=f;row.appendChild(b);return b};
+  mk('◀ Previous',()=>step(it,-1));mk('Next ▶',()=>step(it,1));
+  const fb=mk(isFav(it)?'★ Favorite':'☆ Favorite',()=>{toggleFav(it);fb.textContent=isFav(it)?'★ Favorite':'☆ Favorite'});
+  const h=document.createElement('h3');h.textContent='TV guide';
+  const L=document.createElement('div');L.className='progs';L.textContent='Loading guide…';
+  box.append(row,h,L);
+  const p=await epg(it.id,12);
+  if(lastLive!==it)return;
+  const n=Date.now()/1000,up=p.filter(x=>x.e>n);
+  L.textContent='';
+  if(!up.length){L.textContent='No guide information for this channel.';return}
+  up.forEach(x=>{
+    const d=document.createElement('div');d.className='prog'+(x.s<=n?' now':'');
+    const b=document.createElement('b');b.textContent=hm(x.s)+' – '+hm(x.e);
+    d.append(b,document.createTextNode(x.title));
+    if(x.desc){const sm=document.createElement('small');sm.textContent=x.desc;d.appendChild(sm)}
+    L.appendChild(d);
+  });
+}
+function step(it,d){
+  const l=S.list.filter(x=>x.t==='l'),i=l.findIndex(x=>x.id===it.id);
+  if(i>=0)playLive(l[(i+d+l.length)%l.length]);
+}
+function openGuide(){
+  if(S.tab!=='l'&&S.tab!=='f')setTab('l');
+  glim=40;$('gm').scrollTop=0;buildGuide();$('gm').hidden=false;
+}
+function buildGuide(){
+  const gl=$('gl'),y=$('gm').scrollTop;gl.textContent='';
+  if(gio)gio.disconnect();
+  gio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){gio.unobserve(e.target);e.target._fill()}}),{root:$('gm'),rootMargin:'200px'});
+  const l=S.list.filter(x=>x.t==='l');
+  if(!l.length){const p=document.createElement('p');p.className='empty';p.textContent=S.tab==='f'?'No favorite channels yet.':'No channels match.';gl.appendChild(p);return}
+  l.slice(0,glim).forEach(it=>{
+    const b=document.createElement('button');b.type='button';b.className='ghost grow';
+    const im=document.createElement('img');im.alt='';im.loading='lazy';if(it.img)im.src=it.img;im.onerror=()=>im.removeAttribute('src');
+    const d=document.createElement('div');
+    const n=document.createElement('span');n.className='n';n.textContent=it.name;
+    const a=document.createElement('span');a.className='l';a.textContent='Loading guide…';
+    const c=document.createElement('span');c.className='l';
+    const pg=document.createElement('div');pg.className='pg';pg.hidden=true;const bi=document.createElement('i');pg.appendChild(bi);
+    d.append(n,a,c,pg);b.append(im,d);
+    b.onclick=()=>openItem(it);
+    b._fill=async()=>{
+      const p=await epg(it.id,3),t=Date.now()/1000,up=p.filter(x=>x.e>t);
+      const now=up[0]&&up[0].s<=t?up[0]:null,nx=up[now?1:0];
+      a.textContent=now?'Now '+hm(now.s)+'–'+hm(now.e)+' · '+now.title:(up.length?'No current program':'No guide data');
+      if(nx)c.textContent='Next '+hm(nx.s)+' · '+nx.title;
+      if(now){bi.style.width=Math.min(100,Math.max(0,(t-now.s)/(now.e-now.s)*100))+'%';pg.hidden=false}
+    };
+    gl.appendChild(b);gio.observe(b);
+  });
+  if(l.length>glim){const m=document.createElement('button');m.type='button';m.className='ghost more';m.textContent='Show more';m.onclick=()=>{glim+=40;buildGuide()};gl.appendChild(m)}
+  $('gm').scrollTop=y;
+}
+$('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true};
+v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>4000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
+async function openItem(it){
+  $('pm').hidden=false;$('eps').textContent='';
+  if(it.t==='l'){playLive(it);return}
+  if(it.t==='m'){const u=`${S.srv}/movie/${S.u}/${S.p}/${it.id}`;play(`${u}.${it.ext}`,it.name,`${u}.m3u8`);return}
+  $('pt').textContent=it.name;say($('pmsg'),'Loading episodes…');
+  try{
+    const d=await api('get_series_info',{series_id:it.id});
+    const eps=d.episodes||{};
+    say($('pmsg'),'Pick an episode to play.');
+    const keys=Object.keys(eps).sort((a,b)=>a-b);
+    if(!keys.length)say($('pmsg'),'No episodes found for this series.',true);
+    keys.forEach(k=>{
+      const h=document.createElement('h3');h.textContent='Season '+k;
+      const r=document.createElement('div');r.className='row';
+      eps[k].forEach(ep=>{
+        const b=document.createElement('button');b.type='button';b.className='ghost';
+        b.textContent='E'+ep.episode_num+(ep.title?' · '+ep.title:'');
+        b.onclick=()=>play(`${S.srv}/series/${S.u}/${S.p}/${ep.id}.${ep.container_extension||'mp4'}`,`${it.name} S${k}E${ep.episode_num}`,`${S.srv}/series/${S.u}/${S.p}/${ep.id}.m3u8`);
+        r.appendChild(b);
+      });
+      $('eps').append(h,r);
+    });
+  }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
+}
+function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;$('pm').hidden=true}
+$('pc').onclick=closePlayer;
+
+const fmt=t=>t?new Date(Number(t)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Unlimited';
+$('acct').onclick=()=>{
+  const i=S.info||{};
+  const rows=[['Username',i.username],['Status',i.status],['Expiry date',i.exp_date?fmt(i.exp_date):'Unlimited'],['Is trial',i.is_trial==1?'Yes':'No'],['Active connections',i.active_cons],['Created at',fmt(i.created_at)],['Max connections',i.max_connections]];
+  const dl=$('ai');dl.textContent='';
+  rows.forEach(([k,val])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=val==null?'':val;dl.append(a,b)});
+  $('am').hidden=false;
+};
+$('ac').onclick=()=>$('am').hidden=true;
+$('out').onclick=()=>{LS.del('gee-login');closePlayer();$('gm').hidden=true;$('app').hidden=true;$('login').hidden=false;$('pwd').value='';say($('lmsg'),'')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pm').hidden)closePlayer();else if(!$('gm').hidden)$('gm').hidden=true;else $('am').hidden=true}});
+
+const saved=LS.get('gee-login',null);
+if(saved){$('srv').value=saved.srv;$('usr').value=saved.u;$('pwd').value=saved.p;$('rem').checked=true}
+</script>
+</body>
+</html>
