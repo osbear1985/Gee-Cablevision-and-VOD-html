@@ -63,6 +63,7 @@ dt{color:var(--muted)}dd{margin:0}
 <h1>Gee Cablevision</h1>
 </div>
 <p>Log in with your account</p>
+<label>Private access PIN<input id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the PIN shared by the owner" required></label>
 <label>Server URL<input id="srv" type="url" placeholder="http://example.com:8080" required></label>
 <label>Username<input id="usr" type="text" autocomplete="username" required></label>
 <label>Password<input id="pwd" type="password" autocomplete="current-password" required></label>
@@ -117,7 +118,7 @@ async function api(action,extra){
   const p=new URLSearchParams({username:S.u,password:S.p});
   if(action)p.set('action',action);
   for(const k in (extra||{}))p.set(k,extra[k]);
-  const r=await fetch(S.srv+'/player_api.php?'+p);
+  const r=await fetch('/proxy?url='+encodeURIComponent(S.srv+'/player_api.php?'+p));
   if(!r.ok)throw new Error('Server answered '+r.status);
   return r.json();
 }
@@ -126,8 +127,11 @@ function norm(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='http://'+u;return u.r
 $('lf').onsubmit=async e=>{
   e.preventDefault();
   S.srv=norm($('srv').value);S.u=$('usr').value.trim();S.p=$('pwd').value;
-  say($('lmsg'),'Logging in…');
+  say($('lmsg'),'Checking access…');
   try{
+    const gate=await fetch('/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:$('pin').value})});
+    if(!gate.ok)throw new Error(gate.status===401?'Access PIN is incorrect.': 'Access service is not configured yet.');
+    say($('lmsg'),'Logging in…');
     const d=await api();
     if(!d||!d.user_info||d.user_info.auth===0)throw new Error('Wrong username or password.');
     S.info=d.user_info;
@@ -179,7 +183,7 @@ function render(){
   list.slice(0,S.lim).forEach(it=>{
     const w=document.createElement('div');w.style.position='relative';
     const b=document.createElement('button');b.className='tile';b.type='button';b.style.width='100%';
-    const im=document.createElement('img');im.loading='lazy';im.alt='';if(it.img)im.src=it.img;im.onerror=()=>{im.removeAttribute('src')};
+    const im=document.createElement('img');im.loading='lazy';im.alt='';if(it.img)im.src='/proxy?url='+encodeURIComponent(it.img);im.onerror=()=>{im.removeAttribute('src')};
     const sp=document.createElement('span');sp.textContent=it.name;
     b.append(im,sp);b.onclick=()=>openItem(it);
     const st=document.createElement('button');st.className='star';st.type='button';st.textContent=isFav(it)?'★':'☆';st.setAttribute('aria-label',isFav(it)?'Remove favorite':'Add favorite');st.onclick=e=>{e.stopPropagation();toggleFav(it)};
@@ -199,7 +203,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.datase
 const v=$('v');let curUrl=null,lastSave=0;
 function play(url,title){
   curUrl=url;$('pt').textContent=title;say($('pmsg'),'');
-  v.src=url;
+  v.src='/proxy?url='+encodeURIComponent(url);
   const t=LS.get('gee-pos:'+url,0);
   v.onloadedmetadata=()=>{if(t>5&&isFinite(v.duration))v.currentTime=t};
   v.onerror=()=>say($('pmsg'),'This file could not be played. Browsers handle .mp4 best; .mkv and others may fail.',true);
