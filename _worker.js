@@ -13,7 +13,7 @@ async function mac(secret, value) {
 async function sessionValid(req, env) {
   if (!env.SESSION_SECRET) return false;
   const c = req.headers.get("Cookie") || "";
-  const m = c.match(/(?:^|;\\s*)gee_session=([^;]+)/);
+  const m = c.match(/(?:^|;\s*)gee_session=([^;]+)/);
   if (!m) return false;
   const [exp, sig] = m[1].split(".");
   if (!exp || !sig || Number(exp) < Math.floor(Date.now()/1000)) return false;
@@ -23,9 +23,9 @@ function publicTarget(raw) {
   let u;
   try { u = new URL(raw); } catch { return false; }
   if (!["http:","https:"].includes(u.protocol) || u.username || u.password) return false;
-  const h = u.hostname.toLowerCase().replace(/^\\[|\\]$/g,"");
+  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g,"");
   if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local")) return false;
-  if (/^(10\\.|127\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(h)) return false;
+  if (/^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return false;
   if (h === "::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:")) return false;
   return true;
 }
