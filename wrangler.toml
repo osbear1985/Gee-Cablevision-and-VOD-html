@@ -1,0 +1,8 @@
+name = "lingering-queen-c72e"
+main = "_worker.js"
+compatibility_date = "2026-12-12"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+run_worker_first = true
