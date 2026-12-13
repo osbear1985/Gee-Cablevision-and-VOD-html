@@ -75,7 +75,7 @@ async function iptvProxy(req) {
       let body=await upstream.text();
       // Some providers return an HTML/login/error page with HTTP 200 for a
       // stream URL. Do not mislabel that response as a valid HLS playlist.
-      const playlist=body.replace(/^\\uFEFF/,"").trimStart();
+      const playlist=body.replace(/^\uFEFF/,"").trimStart();
       if(!playlist.startsWith("#EXTM3U")){
         const invalid=new Headers(cors);
         invalid.set("X-IPTV-Proxy-Stage","invalid-hls-body");
