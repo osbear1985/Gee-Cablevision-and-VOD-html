@@ -138,7 +138,11 @@ async function api(action,extra){
   if(action)p.set('action',action);
   for(const k in (extra||{}))p.set(k,extra[k]);
   const r=await fetch(viaProxy(S.srv+'/player_api.php?'+p));
-  if(!r.ok)throw new Error('Server answered '+r.status);
+  if(!r.ok){
+    const stage=r.headers.get('X-IPTV-Proxy-Stage');
+    const detail=stage==='redirect-blocked'?' (Friends proxy blocked a provider redirect)':stage==='upstream-response'?' (Ck24/provider returned the error)':' (source not identified; proxy may not be updated yet)';
+    throw new Error('Server answered '+r.status+detail);
+  }
   return r.json();
 }
 function norm(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='http://'+u;return u.replace(/\/+$/,'')}
