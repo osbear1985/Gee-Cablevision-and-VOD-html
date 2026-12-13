@@ -37,7 +37,7 @@ function iptvTarget(raw) {
   if(!h || h==="localhost" || h.endsWith(".localhost") || h.endsWith(".local")) return false;
   if(/^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.0\.2\.|198\.18\.|198\.19\.|198\.51\.100\.|203\.0\.113\.|224\.|240\.)/.test(h)) return false;
   if(h==="::" || h==="::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:") || h.startsWith("ff")) return false;
-  return /^\/(player_api\.php|xmltv\.php|live\/|movie\/|series\/)/i.test(u.pathname);
+  return /^\/(player_api\.php|xmltv\.php|live\/|movie\/|series\/|hls\/|stream\/|timeshift\/)/i.test(u.pathname);
 }
 async function iptvProxy(req) {
   const incoming=new URL(req.url), target=incoming.searchParams.get("url");
