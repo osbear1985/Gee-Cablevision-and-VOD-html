@@ -38,7 +38,7 @@ function iptvTarget(raw, allowAnyPath=false) {
   if(/^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.0\.2\.|198\.18\.|198\.19\.|198\.51\.100\.|203\.0\.113\.|224\.|240\.)/.test(h)) return false;
   if(h==="::" || h==="::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:") || h.startsWith("ff")) return false;
   if (allowAnyPath) return true;
-  return /^\/(player_api\.php|xmltv\.php|get\.php|live\/|movie\/|series\/|hls\/|hlsr\/|stream\/|streaming\/|timeshift\/|play\/|channel\/|channels\/|tv\/|vod\/|playlist\/)/i.test(u.pathname);
+  return /^\/(player_api\.php|xmltv\.php|get\.php|live\/|movie\/|series\/|hls\/|hlsr\/|stream\/|streaming\/|timeshift\/|play\/|channel\/|channels\/|tv\/|vod\/|playlist\/)/i.test(u.pathname) || /\.(?:m3u|m3u8|ts|m2ts|mp4|m4v|mkv|aac|mp3|m4s|mpd|key|vtt|srt)(?:$)/i.test(u.pathname) || /^\/(?:segment|segments|chunk|chunks|subtitle|subtitles|key|keys)\//i.test(u.pathname);
 }
 async function iptvProxy(req) {
   const incoming=new URL(req.url), target=incoming.searchParams.get("url");
