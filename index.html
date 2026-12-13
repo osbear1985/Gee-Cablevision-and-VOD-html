@@ -221,7 +221,7 @@ $('more').onclick=()=>{S.lim+=60;render()};
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 const v=$('v');let curUrl=null,lastSave=0;
-let eng=null,tries=[],gen=0,failMsg='',aw=0,lastLive=null,gio=null,glim=40;
+let eng=null,tries=[],gen=0,failMsg='',aw=0,lastLive=null,gio=null,glim=40,playbackDiagnostics=[];
 const loaded={};
 const loadScript=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete loaded[src];no(new Error('load'))};document.head.appendChild(sc)}));
 const HLS_JS='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';
@@ -229,13 +229,13 @@ const TS_JS='https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';
 function killEng(){gen++;if(eng){try{eng.destroy()}catch(e){}eng=null}}
 function next(){
   const a=tries.shift();
-  if(!a){say($('pmsg'),failMsg,true);return}
+  if(!a){const detail=playbackDiagnostics.length?'\nDiagnostics: '+playbackDiagnostics.join(' | '):'';say($('pmsg'),failMsg+detail,true);return}
   killEng();const g=gen;
   say($('pmsg'),a.note||'');
   a.run(()=>{if(g===gen)next()},g);
 }
 const nat=(url,t)=>({run(fail){
-  v.onerror=fail;v.onloadedmetadata=()=>{if(t>5&&isFinite(v.duration))v.currentTime=t};
+  v.onerror=()=>{const e=v.error;playbackDiagnostics.push('Direct video: '+(e?'media error code '+e.code:'video load error'));fail()};v.onloadedmetadata=()=>{if(t>5&&isFinite(v.duration))v.currentTime=t};
   v.src=url;v.play().catch(()=>{});
 }});
 const viaHls=(url,t,note)=>({note,async run(fail,g){
@@ -243,7 +243,7 @@ const viaHls=(url,t,note)=>({note,async run(fail,g){
   if(g!==gen)return;
   if(window.Hls&&Hls.isSupported()){
     const h=new Hls(t>5?{startPosition:t}:{});eng=h;
-    h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail()});
+    h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){const code=d.response&&d.response.code?(' HTTP '+d.response.code):'';playbackDiagnostics.push('HLS '+d.type+'/'+d.details+code);fail()}});
     h.on(Hls.Events.MANIFEST_PARSED,()=>{v.play().catch(()=>{})});
     h.loadSource(url);h.attachMedia(v);
   }else if(v.canPlayType('application/vnd.apple.mpegurl')){
@@ -255,7 +255,7 @@ const viaTs=(url,note)=>({note,async run(fail,g){
   if(g!==gen)return;
   if(!(window.mpegts&&mpegts.isSupported()))return fail();
   const pl=mpegts.createPlayer({type:'mpegts',isLive:true,url});eng=pl;
-  pl.on(mpegts.Events.ERROR,()=>fail());
+  pl.on(mpegts.Events.ERROR,(type,detail,info)=>{playbackDiagnostics.push('MPEG-TS '+type+'/'+detail+(info&&info.code?' HTTP '+info.code:''));fail()});
   pl.attachMediaElement(v);pl.load();
   try{const r=pl.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }});
@@ -265,14 +265,14 @@ function noSound(){
 }
 v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
 function play(url,title,alt){
-  curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
+  playbackDiagnostics=[];curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
   tries=[nat(viaProxy(url),t)];if(alt)tries.push(viaHls(viaProxy(alt),t,'Trying a compatible stream…'));
   failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app or an external player.';
   next();
 }
 function playLive(it){
-  curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
+  playbackDiagnostics=[];curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
   const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
   tries=[viaHls(viaProxy(b+'.m3u8'),0,'Connecting…'),viaTs(viaProxy(b+'.ts'),'Trying another stream type…')];
   failMsg='This channel could not be played. The server may not offer a browser-friendly stream for it.';
