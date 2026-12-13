@@ -75,6 +75,7 @@ async function iptvProxy(req) {
   return new Response("Too many upstream redirects",{status:502,headers:cors});
 }
 
+function pinPage(){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gee Cablevision — Enter PIN</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#12345a,#020a14 65%);font:16px system-ui;color:#e6f4ff}.card{width:min(92vw,390px);padding:30px;border:1px solid #16406a;border-radius:18px;background:#08182a;box-shadow:0 18px 60px #0008}h1{margin:0 0 8px;font-size:26px}p{color:#9dbbd5;margin:0 0 22px}input,button{width:100%;padding:14px;border-radius:10px;font:inherit}input{background:#020a14;border:1px solid #28527a;color:white;margin-bottom:12px}button{border:0;background:#168de0;color:white;font-weight:700;cursor:pointer}#msg{min-height:22px;margin-top:12px;color:#ff9aa8}</style></head><body><main class="card"><h1>Gee Cablevision</h1><p>Enter your access PIN to continue.</p><form id="pinForm"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Access PIN" required autofocus><button type="submit">Unlock Player</button></form><div id="msg" role="alert"></div></main><script>document.getElementById('pinForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button'),m=document.getElementById('msg');b.disabled=true;m.textContent='Checking…';try{const r=await fetch('/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:document.getElementById('pin').value})});if(!r.ok)throw new Error(await r.text());location.reload()}catch(err){m.textContent=err.message==='Incorrect PIN'?'Incorrect PIN. Try again.':'Unable to unlock. Please try again.';document.getElementById('pin').select()}finally{b.disabled=false}});</script></body></html>`}
 async function proxy(req, env) {
   if (!(await sessionValid(req, env))) return new Response("Access denied", {status:401,headers:cors});
   const incoming = new URL(req.url);
@@ -117,8 +118,18 @@ export default {
     }
     if (url.pathname === "/logout" && req.method === "POST") return new Response("ok",{headers:{...cors,"Set-Cookie":"gee_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"}});
     if (url.pathname === "/proxy" && ["GET","HEAD"].includes(req.method)) return proxy(req,env);
-    if (url.pathname === "/iptv-proxy" && ["GET","HEAD"].includes(req.method)) return iptvProxy(req);
+    if (url.pathname === "/iptv-proxy" && ["GET","HEAD"].includes(req.method)) {
+      if (!(await sessionValid(req, env))) return new Response("PIN required", {status:401,headers:cors});
+      return iptvProxy(req);
+    }
     if (!env.ASSETS) return new Response("Static assets binding is missing", {status:500});
+    if (!(await sessionValid(req, env))) {
+      const accept = req.headers.get("Accept") || "";
+      if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || accept.includes("text/html"))) {
+        return new Response(pinPage(), {status:200,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+      }
+      return new Response("PIN required", {status:401,headers:{"Cache-Control":"no-store"}});
+    }
     return env.ASSETS.fetch(req);
   }
 };
