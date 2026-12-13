@@ -30,21 +30,24 @@ function publicTarget(raw) {
   return true;
 }
 
-function iptvTarget(raw) {
+function iptvTarget(raw, allowAnyPath=false) {
   let u; try { u = new URL(raw); } catch { return false; }
   if (!["http:","https:"].includes(u.protocol) || u.username || u.password) return false;
   const h=u.hostname.toLowerCase().replace(/^\[|\]$/g,"");
   if(!h || h==="localhost" || h.endsWith(".localhost") || h.endsWith(".local")) return false;
   if(/^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.0\.2\.|198\.18\.|198\.19\.|198\.51\.100\.|203\.0\.113\.|224\.|240\.)/.test(h)) return false;
   if(h==="::" || h==="::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:") || h.startsWith("ff")) return false;
-  return /^\/(player_api\.php|xmltv\.php|live\/|movie\/|series\/|hls\/|stream\/|timeshift\/)/i.test(u.pathname);
+  if (allowAnyPath) return true;
+  return /^\/(player_api\.php|xmltv\.php|get\.php|live\/|movie\/|series\/|hls\/|hlsr\/|stream\/|streaming\/|timeshift\/|play\/|channel\/|channels\/|tv\/|vod\/|playlist\/)/i.test(u.pathname);
 }
 async function iptvProxy(req) {
   const incoming=new URL(req.url), target=incoming.searchParams.get("url");
   if(!target || !iptvTarget(target)) return new Response("Invalid IPTV URL",{status:400,headers:cors});
   let current=target;
+  const originalHost=new URL(target).hostname.toLowerCase();
   for(let i=0;i<6;i++){
-    if(!iptvTarget(current)) return new Response("Blocked upstream redirect",{status:403,headers:cors});
+    const sameHost=new URL(current).hostname.toLowerCase()===originalHost;
+    if(!iptvTarget(current,sameHost)) return new Response("Blocked upstream redirect",{status:403,headers:cors});
     const headers=new Headers();
     for(const h of ["Range","Accept"]){const v=req.headers.get(h);if(v)headers.set(h,v)}
     const upstream=await fetch(current,{method:req.method==="HEAD"?"HEAD":"GET",headers,redirect:"manual"});
