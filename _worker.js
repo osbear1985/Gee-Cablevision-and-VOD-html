@@ -2,7 +2,7 @@ const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range",
-  "Access-Control-Expose-Headers": "Content-Length, Content-Range, Accept-Ranges"
+  "Access-Control-Expose-Headers": "Content-Length, Content-Range, Accept-Ranges, X-IPTV-Proxy-Stage"
 };
 const enc = new TextEncoder();
 async function mac(secret, value) {
@@ -47,7 +47,7 @@ async function iptvProxy(req) {
   const originalHost=new URL(target).hostname.toLowerCase();
   for(let i=0;i<6;i++){
     const sameHost=new URL(current).hostname.toLowerCase()===originalHost;
-    if(!iptvTarget(current,sameHost)) return new Response("Blocked upstream redirect",{status:403,headers:cors});
+    if(!iptvTarget(current,sameHost)) { const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","redirect-blocked");return new Response("Blocked upstream redirect",{status:403,headers:h}); }
     const headers=new Headers();
     // Preserve the browser's normal playback identity and negotiation headers.
     // Some IPTV providers reject media requests that arrive with Cloudflare's
@@ -68,6 +68,7 @@ async function iptvProxy(req) {
       current=new URL(loc,current).toString();continue;
     }
     const out=new Headers(cors);
+    out.set("X-IPTV-Proxy-Stage","upstream-response");
     for(const h of ["Content-Type","Content-Length","Content-Range","Accept-Ranges","Cache-Control","Last-Modified","ETag"]){const v=upstream.headers.get(h);if(v)out.set(h,v)}
     const ct=(upstream.headers.get("Content-Type")||"").toLowerCase(), path=new URL(current).pathname.toLowerCase();
     if(req.method!=="HEAD" && (path.endsWith(".m3u8") || ct.includes("mpegurl"))){
