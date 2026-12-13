@@ -247,7 +247,7 @@ const viaHls=(url,t,note)=>({note,async run(fail,g){
   if(g!==gen)return;
   if(window.Hls&&Hls.isSupported()){
     const h=new Hls(t>5?{startPosition:t}:{});eng=h;
-    h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){const code=d.response&&d.response.code?(' HTTP '+d.response.code):'';playbackDiagnostics.push('HLS '+d.type+'/'+d.details+code);fail()}});
+    h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){const code=d.response&&d.response.code?(' HTTP '+d.response.code):'';const rh=d.response&&d.response.headers;const stage=typeof rh==='string'?((rh.match(/x-iptv-proxy-stage:\\s*([^\\r\\n]+)/i)||[])[1]||''):rh&&rh.get?rh.get('X-IPTV-Proxy-Stage'):'';playbackDiagnostics.push('HLS '+d.type+'/'+d.details+code+(stage?' proxy_stage='+stage:''));fail()}});
     h.on(Hls.Events.MANIFEST_PARSED,()=>{v.play().catch(()=>{})});
     h.loadSource(url);h.attachMedia(v);
   }else if(v.canPlayType('application/vnd.apple.mpegurl')){
