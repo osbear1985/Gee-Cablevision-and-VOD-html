@@ -52,7 +52,7 @@ async function iptvProxy(req) {
     // Preserve the browser's normal playback identity and negotiation headers.
     // Some IPTV providers reject media requests that arrive with Cloudflare's
     // default fetch identity instead of the actual browser User-Agent.
-    for(const h of ["Range","Accept","User-Agent","Accept-Language","Referer","Origin"]){
+    for(const h of ["Range","Accept","User-Agent","Accept-Language"]){
       const v=req.headers.get(h);
       if(v)headers.set(h,v);
     }
@@ -73,6 +73,16 @@ async function iptvProxy(req) {
     const ct=(upstream.headers.get("Content-Type")||"").toLowerCase(), path=new URL(current).pathname.toLowerCase();
     if(req.method!=="HEAD" && (path.endsWith(".m3u8") || ct.includes("mpegurl"))){
       let body=await upstream.text();
+      // Some providers return an HTML/login/error page with HTTP 200 for a
+      // stream URL. Do not mislabel that response as a valid HLS playlist.
+      const playlist=body.replace(/^\\uFEFF/,"").trimStart();
+      if(!playlist.startsWith("#EXTM3U")){
+        const invalid=new Headers(cors);
+        invalid.set("X-IPTV-Proxy-Stage","invalid-hls-body");
+        invalid.set("Content-Type","text/plain; charset=utf-8");
+        return new Response("Provider did not return a valid HLS playlist",{status:502,headers:invalid});
+      }
+      body=playlist;
       const rewrite=raw=>{try{return "/iptv-proxy?url="+encodeURIComponent(new URL(raw,current).toString())}catch{return raw}};
       body=body.split(/\r?\n/).map(line=>{
         const t=line.trim();
