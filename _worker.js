@@ -29,6 +29,49 @@ function publicTarget(raw) {
   if (h === "::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:")) return false;
   return true;
 }
+
+function iptvTarget(raw) {
+  let u; try { u = new URL(raw); } catch { return false; }
+  if (!["http:","https:"].includes(u.protocol) || u.username || u.password) return false;
+  const h=u.hostname.toLowerCase().replace(/^\[|\]$/g,"");
+  if(!h || h==="localhost" || h.endsWith(".localhost") || h.endsWith(".local")) return false;
+  if(/^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.0\.2\.|198\.18\.|198\.19\.|198\.51\.100\.|203\.0\.113\.|224\.|240\.)/.test(h)) return false;
+  if(h==="::" || h==="::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80:") || h.startsWith("ff")) return false;
+  return /^\/(player_api\.php|xmltv\.php|live\/|movie\/|series\/)/i.test(u.pathname);
+}
+async function iptvProxy(req) {
+  const incoming=new URL(req.url), target=incoming.searchParams.get("url");
+  if(!target || !iptvTarget(target)) return new Response("Invalid IPTV URL",{status:400,headers:cors});
+  let current=target;
+  for(let i=0;i<6;i++){
+    if(!iptvTarget(current)) return new Response("Blocked upstream redirect",{status:403,headers:cors});
+    const headers=new Headers();
+    for(const h of ["Range","Accept"]){const v=req.headers.get(h);if(v)headers.set(h,v)}
+    const upstream=await fetch(current,{method:req.method==="HEAD"?"HEAD":"GET",headers,redirect:"manual"});
+    if([301,302,303,307,308].includes(upstream.status)){
+      const loc=upstream.headers.get("Location");
+      if(!loc)return new Response("Upstream redirect missing location",{status:502,headers:cors});
+      current=new URL(loc,current).toString();continue;
+    }
+    const out=new Headers(cors);
+    for(const h of ["Content-Type","Content-Length","Content-Range","Accept-Ranges","Cache-Control","Last-Modified","ETag"]){const v=upstream.headers.get(h);if(v)out.set(h,v)}
+    const ct=(upstream.headers.get("Content-Type")||"").toLowerCase(), path=new URL(current).pathname.toLowerCase();
+    if(req.method!=="HEAD" && (path.endsWith(".m3u8") || ct.includes("mpegurl"))){
+      let body=await upstream.text();
+      const rewrite=raw=>{try{return "/iptv-proxy?url="+encodeURIComponent(new URL(raw,current).toString())}catch{return raw}};
+      body=body.split(/\r?\n/).map(line=>{
+        const t=line.trim();
+        if(!t || t.startsWith("#")) return line.replace(/URI="([^"]+)"/g,(_,uri)=>'URI="'+rewrite(uri)+'"');
+        return rewrite(t);
+      }).join("\n");
+      out.delete("Content-Length");out.set("Content-Type","application/vnd.apple.mpegurl");
+      return new Response(body,{status:upstream.status,headers:out});
+    }
+    return new Response(upstream.body,{status:upstream.status,headers:out});
+  }
+  return new Response("Too many upstream redirects",{status:502,headers:cors});
+}
+
 async function proxy(req, env) {
   if (!(await sessionValid(req, env))) return new Response("Access denied", {status:401,headers:cors});
   const incoming = new URL(req.url);
@@ -71,6 +114,7 @@ export default {
     }
     if (url.pathname === "/logout" && req.method === "POST") return new Response("ok",{headers:{...cors,"Set-Cookie":"gee_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"}});
     if (url.pathname === "/proxy" && ["GET","HEAD"].includes(req.method)) return proxy(req,env);
+    if (url.pathname === "/iptv-proxy" && ["GET","HEAD"].includes(req.method)) return iptvProxy(req);
     if (!env.ASSETS) return new Response("Static assets binding is missing", {status:500});
     return env.ASSETS.fetch(req);
   }
