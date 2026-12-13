@@ -165,9 +165,9 @@ async function start(){
     const arr=x=>Array.isArray(x)?x:[];
     const [mc,sc,m,s,lc,ls]=await Promise.all([api('get_vod_categories'),api('get_series_categories'),api('get_vod_streams'),api('get_series'),api('get_live_categories').catch(()=>[]),api('get_live_streams').catch(()=>[])]);
     S.cats.m=mc||[];S.cats.s=sc||[];S.cats.l=arr(lc);
-    S.m=(m||[]).map(x=>({t:'m',id:x.stream_id,name:x.name||'',img:x.stream_icon,cat:String(x.category_id),ext:x.container_extension||'mp4'}));
+    S.m=(m||[]).map(x=>({t:'m',id:x.stream_id,name:x.name||'',img:x.stream_icon,cat:String(x.category_id),ext:x.container_extension||'mp4',st:x.stream_type||'',ds:!!x.direct_source}));
     S.s=(s||[]).map(x=>({t:'s',id:x.series_id,name:x.name||'',img:x.cover,cat:String(x.category_id)}));
-    S.l=arr(ls).map(x=>({t:'l',id:x.stream_id,name:x.name||'',img:x.stream_icon,cat:String(x.category_id)}));
+    S.l=arr(ls).map(x=>({t:'l',id:x.stream_id,name:x.name||'',img:x.stream_icon,cat:String(x.category_id),st:x.stream_type||'',ds:!!x.direct_source}));
     S.favs=LS.get('gee-favs:'+S.srv+S.u,[]);
     $('login').hidden=true;$('app').hidden=false;
     setTab('m');
@@ -264,15 +264,15 @@ function noSound(){
   if(tries.length)next();else say($('pmsg'),'Playing, but no sound was detected. The audio format of this file (such as AC3 or DTS) is probably not supported by the browser.',true);
 }
 v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
-function play(url,title,alt){
-  playbackDiagnostics=[];curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
+function play(url,title,alt,info){
+  playbackDiagnostics=[];if(info)playbackDiagnostics.push('Provider metadata: stream_type='+(info.st||'not supplied')+', direct_source='+(info.ds?'yes':'no')+(info.ext?', extension='+info.ext:''));curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
   tries=[nat(viaProxy(url),t)];if(alt)tries.push(viaHls(viaProxy(alt),t,'Trying a compatible stream…'));
   failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app or an external player.';
   next();
 }
 function playLive(it){
-  playbackDiagnostics=[];curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
+  playbackDiagnostics=[];playbackDiagnostics.push('Provider metadata: stream_type='+(it.st||'not supplied')+', direct_source='+(it.ds?'yes':'no'));curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
   const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
   tries=[viaHls(viaProxy(b+'.m3u8'),0,'Connecting…'),viaTs(viaProxy(b+'.ts'),'Trying another stream type…')];
   failMsg='This channel could not be played. The server may not offer a browser-friendly stream for it.';
@@ -351,7 +351,7 @@ v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>4000){lastSave=Date.now();LS.
 async function openItem(it){
   $('pm').hidden=false;$('eps').textContent='';
   if(it.t==='l'){playLive(it);return}
-  if(it.t==='m'){const u=`${S.srv}/movie/${S.u}/${S.p}/${it.id}`;play(`${u}.${it.ext}`,it.name,`${u}.m3u8`);return}
+  if(it.t==='m'){const u=`${S.srv}/movie/${S.u}/${S.p}/${it.id}`;play(`${u}.${it.ext}`,it.name,`${u}.m3u8`,{st:it.st,ds:it.ds,ext:it.ext});return}
   $('pt').textContent=it.name;say($('pmsg'),'Loading episodes…');
   try{
     const d=await api('get_series_info',{series_id:it.id});
@@ -365,7 +365,7 @@ async function openItem(it){
       eps[k].forEach(ep=>{
         const b=document.createElement('button');b.type='button';b.className='ghost';
         b.textContent='E'+ep.episode_num+(ep.title?' · '+ep.title:'');
-        b.onclick=()=>play(`${S.srv}/series/${S.u}/${S.p}/${ep.id}.${ep.container_extension||'mp4'}`,`${it.name} S${k}E${ep.episode_num}`,`${S.srv}/series/${S.u}/${S.p}/${ep.id}.m3u8`);
+        b.onclick=()=>play(`${S.srv}/series/${S.u}/${S.p}/${ep.id}.${ep.container_extension||'mp4'}`,`${it.name} S${k}E${ep.episode_num}`,`${S.srv}/series/${S.u}/${S.p}/${ep.id}.m3u8`,{st:ep.stream_type||'',ds:!!ep.direct_source,ext:ep.container_extension||'mp4'});
         r.appendChild(b);
       });
       $('eps').append(h,r);
