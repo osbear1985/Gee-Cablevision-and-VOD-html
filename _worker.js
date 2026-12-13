@@ -60,11 +60,11 @@ async function iptvProxy(req) {
     try {
       upstream=await fetch(current,{method:req.method==="HEAD"?"HEAD":"GET",headers,redirect:"manual"});
     } catch {
-      return new Response("Could not reach the IPTV provider",{status:502,headers:cors});
+      const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","upstream-fetch-failed");return new Response("Could not reach the IPTV provider",{status:502,headers:h});
     }
     if([301,302,303,307,308].includes(upstream.status)){
       const loc=upstream.headers.get("Location");
-      if(!loc)return new Response("Upstream redirect missing location",{status:502,headers:cors});
+      if(!loc){const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","redirect-missing-location");return new Response("Upstream redirect missing location",{status:502,headers:h});}
       current=new URL(loc,current).toString();continue;
     }
     const out=new Headers(cors);
@@ -94,7 +94,7 @@ async function iptvProxy(req) {
     }
     return new Response(upstream.body,{status:upstream.status,headers:out});
   }
-  return new Response("Too many upstream redirects",{status:502,headers:cors});
+  const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","too-many-redirects");return new Response("Too many upstream redirects",{status:502,headers:h});
 }
 
 async function proxy(req, env) {
