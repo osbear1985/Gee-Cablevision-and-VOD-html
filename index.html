@@ -140,7 +140,7 @@ async function api(action,extra){
   const r=await fetch(px(S.srv+'/player_api.php?'+p));
   if(!r.ok){
     let detail='';
-    try{detail=(await r.text()).replace(/<[^>]*>/g,' ').replace(/https?:\\/\\/\\S+/gi,'[address hidden]').replace(/\\s+/g,' ').trim().slice(0,180)}catch(e){}
+    try{detail=(await r.text()).replace(/<[^>]*>/g,' ').replace(/https?:\/\/\S+/gi,'[address hidden]').replace(/\s+/g,' ').trim().slice(0,180)}catch(e){}
     throw new Error('Server answered '+r.status+' at player_api.php'+(detail?': '+detail:'')+'. Check that the Server URL is the provider base address, not a playlist or portal page.');
   }
   return r.json();
