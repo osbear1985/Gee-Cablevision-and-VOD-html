@@ -129,6 +129,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null,{status:204,headers:cors});
+    if (url.pathname === "/friends-worker-check" && req.method === "GET") return new Response(JSON.stringify({service:"gee-cablevision-friends",worker:"2026-12-13-diagnostic-check-1"}),{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
     if (url.pathname === "/auth" && req.method === "POST") {
       if (!env.ACCESS_PIN || !env.SESSION_SECRET) return new Response("Access service is not configured", {status:503,headers:cors});
       let body; try { body = await req.json(); } catch { return new Response("Bad request", {status:400,headers:cors}); }
