@@ -49,8 +49,19 @@ async function iptvProxy(req) {
     const sameHost=new URL(current).hostname.toLowerCase()===originalHost;
     if(!iptvTarget(current,sameHost)) return new Response("Blocked upstream redirect",{status:403,headers:cors});
     const headers=new Headers();
-    for(const h of ["Range","Accept"]){const v=req.headers.get(h);if(v)headers.set(h,v)}
-    const upstream=await fetch(current,{method:req.method==="HEAD"?"HEAD":"GET",headers,redirect:"manual"});
+    // Preserve the browser's normal playback identity and negotiation headers.
+    // Some IPTV providers reject media requests that arrive with Cloudflare's
+    // default fetch identity instead of the actual browser User-Agent.
+    for(const h of ["Range","Accept","User-Agent","Accept-Language","Referer","Origin"]){
+      const v=req.headers.get(h);
+      if(v)headers.set(h,v);
+    }
+    let upstream;
+    try {
+      upstream=await fetch(current,{method:req.method==="HEAD"?"HEAD":"GET",headers,redirect:"manual"});
+    } catch {
+      return new Response("Could not reach the IPTV provider",{status:502,headers:cors});
+    }
     if([301,302,303,307,308].includes(upstream.status)){
       const loc=upstream.headers.get("Location");
       if(!loc)return new Response("Upstream redirect missing location",{status:502,headers:cors});
