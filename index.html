@@ -137,11 +137,12 @@ async function api(action,extra){
   const p=new URLSearchParams({username:S.u,password:S.p});
   if(action)p.set('action',action);
   for(const k in (extra||{}))p.set(k,extra[k]);
-  const r=await fetch(S.srv+'/player_api.php?'+p);
+  const r=await fetch(px(S.srv+'/player_api.php?'+p));
   if(!r.ok)throw new Error('Server answered '+r.status);
   return r.json();
 }
 function norm(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='http://'+u;return u.replace(/\/+$/,'')}
+function px(url){return '/iptv-proxy?url='+encodeURIComponent(url)}
 
 $('lf').onsubmit=async e=>{
   e.preventDefault();
@@ -266,14 +267,14 @@ v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
 function play(url,title,alt){
   curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
-  tries=[nat(url,t)];if(alt)tries.push(viaHls(alt,t,'Trying a compatible stream…'));
+  tries=[nat(px(url),t)];if(alt)tries.push(viaHls(px(alt),t,'Trying a compatible stream…'));
   failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app or an external player.';
   next();
 }
 function playLive(it){
   curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
   const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
-  tries=[viaHls(b+'.m3u8',0,'Connecting…'),viaTs(b+'.ts','Trying another stream type…')];
+  tries=[viaHls(px(b+'.m3u8'),0,'Connecting…'),viaTs(px(b+'.ts'),'Trying another stream type…')];
   failMsg='This channel could not be played. The server may not offer a browser-friendly stream for it.';
   next();liveInfo(it);
 }
