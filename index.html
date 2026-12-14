@@ -268,7 +268,29 @@ function noSound(){
   if(tries.length)next();else say($('pmsg'),'Playing, but no sound was detected. The audio format of this file (such as AC3 or DTS) is probably not supported by the browser.',true);
 }
 v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
+function addExternalPlayer(url,ext){
+  $('eps').textContent='';
+  if(String(ext||'').toLowerCase()!=='mkv')return;
+  const row=document.createElement('div');row.className='row';
+  const b=document.createElement('button');b.type='button';b.textContent='Open in VLC';
+  b.onclick=()=>{
+    const ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua)){
+      window.location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url);
+    }else if(/Android/i.test(ua)){
+      try{
+        const u=new URL(url);
+        window.location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;end';
+      }catch(e){window.open(url,'_blank','noopener')}
+    }else{
+      window.open(url,'_blank','noopener');
+    }
+  };
+  const note=document.createElement('small');note.textContent='Requires VLC. The stream link includes your provider login details and is handed to VLC.';
+  row.append(b);$('eps').append(row,note);
+}
 function play(url,title,alt,info){
+  addExternalPlayer(url,info&&info.ext);
   playbackDiagnostics=[];if(info)playbackDiagnostics.push('Provider metadata: stream_type='+(info.st||'not supplied')+', direct_source='+(info.ds?'yes':'no')+(info.ext?', extension='+info.ext:''));curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
   tries=[nat(viaProxy(url),t)];if(alt)tries.push(viaHls(viaProxy(alt),t,'Trying a compatible stream…'));
