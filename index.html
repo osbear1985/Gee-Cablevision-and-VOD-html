@@ -312,7 +312,12 @@ function play(url,title,alt,info){
 function playLive(it){
   playbackDiagnostics=[];playbackDiagnostics.push('Provider metadata: stream_type='+(it.st||'not supplied')+', direct_source='+(it.ds?'yes':'no'));curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
   const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
-  tries=[viaHls(viaProxy(b+'.m3u8'),0,'Connecting…'),viaTs(viaProxy(b+'.ts'),'Trying another stream type…')];
+  const directHls=b+'.m3u8';
+  tries=[];
+  // Safari can play HLS natively without a cross-origin JavaScript fetch.
+  // Try that direct route first where supported, then retain both proxy fallbacks.
+  if(v.canPlayType('application/vnd.apple.mpegurl'))tries.push(nat(directHls,0));
+  tries.push(viaHls(viaProxy(directHls),0,'Connecting through the Friends proxy…'),viaTs(viaProxy(b+'.ts'),'Trying MPEG-TS through the proxy…'));
   failMsg='This channel could not be played. The server may not offer a browser-friendly stream for it.';
   next();liveInfo(it);
 }
