@@ -116,6 +116,10 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
 <video id="v" controls playsinline></video>
 <p class="msg" id="pmsg" role="status"></p>
+<div id="vlcFallback" hidden style="margin:12px 0;padding:12px;border:1px solid var(--glow);border-radius:10px;background:var(--panel)">
+  <p id="vlcFallbackNote" class="msg" role="status"></p>
+  <button type="button" id="vlcFallbackButton">Open failed movie in VLC</button>
+</div>
 <div id="eps"></div>
 </div>
 </div>
@@ -233,7 +237,15 @@ const TS_JS='https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';
 function killEng(){gen++;if(eng){try{eng.destroy()}catch(e){}eng=null}}
 function next(){
   const a=tries.shift();
-  if(!a){const detail=playbackDiagnostics.length?'\nDiagnostics: '+playbackDiagnostics.join(' | '):'';say($('pmsg'),failMsg+detail,true);return}
+  if(!a){
+    const detail=playbackDiagnostics.length?'\\nDiagnostics: '+playbackDiagnostics.join(' | '):'';
+    say($('pmsg'),failMsg+detail,true);
+    if(externalMovieExt==='mkv'&&externalMovieUrl){
+      $('vlcFallback').hidden=false;
+      $('vlcFallbackNote').textContent='This movie could not play in the browser. Tap once to hand it to VLC; browsers do not allow websites to launch another app automatically.';
+    }
+    return;
+  }
   killEng();const g=gen;
   say($('pmsg'),a.note||'');
   a.run(()=>{if(g===gen)next()},g);
@@ -268,29 +280,33 @@ function noSound(){
   if(tries.length)next();else say($('pmsg'),'Playing, but no sound was detected. The audio format of this file (such as AC3 or DTS) is probably not supported by the browser.',true);
 }
 v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
+let externalMovieUrl=null,externalMovieExt='';
+function launchExternalPlayer(url){
+  const ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)){
+    window.location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url);
+  }else if(/Android/i.test(ua)){
+    try{
+      const u=new URL(url);
+      window.location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;end';
+    }catch(e){window.open(url,'_blank','noopener')}
+  }else{
+    window.open(url,'_blank','noopener');
+  }
+}
 function addExternalPlayer(url,ext){
   $('eps').textContent='';
-  if(String(ext||'').toLowerCase()!=='mkv')return;
+  externalMovieUrl=url;externalMovieExt=String(ext||'').toLowerCase();
+  if(externalMovieExt!=='mkv')return;
   const row=document.createElement('div');row.className='row';
-  const b=document.createElement('button');b.type='button';b.textContent='Open in VLC';
-  b.onclick=()=>{
-    const ua=navigator.userAgent||'';
-    if(/iPhone|iPad|iPod/i.test(ua)){
-      window.location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url);
-    }else if(/Android/i.test(ua)){
-      try{
-        const u=new URL(url);
-        window.location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;end';
-      }catch(e){window.open(url,'_blank','noopener')}
-    }else{
-      window.open(url,'_blank','noopener');
-    }
-  };
-  const note=document.createElement('small');note.textContent='Requires VLC. The stream link includes your provider login details and is handed to VLC.';
+  const b=document.createElement('button');b.type='button';b.textContent='Open in VLC';b.onclick=()=>launchExternalPlayer(url);
+  const note=document.createElement('small');note.textContent='Requires VLC. Your provider stream link is handed directly to VLC.';
   row.append(b);$('eps').append(row,note);
 }
 function play(url,title,alt,info){
+  externalMovieUrl=null;externalMovieExt='';
   addExternalPlayer(url,info&&info.ext);
+  $('vlcFallback').hidden=true;
   playbackDiagnostics=[];if(info)playbackDiagnostics.push('Provider metadata: stream_type='+(info.st||'not supplied')+', direct_source='+(info.ds?'yes':'no')+(info.ext?', extension='+info.ext:''));curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
   tries=[nat(viaProxy(url),t)];if(alt)tries.push(viaHls(viaProxy(alt),t,'Trying a compatible stream…'));
@@ -398,7 +414,8 @@ async function openItem(it){
     });
   }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
 }
-function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;$('pm').hidden=true}
+$('vlcFallbackButton').onclick=()=>{if(externalMovieUrl)launchExternalPlayer(externalMovieUrl)};
+function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';$('vlcFallback').hidden=true;$('pm').hidden=true}
 $('pc').onclick=closePlayer;
 
 const fmt=t=>t?new Date(Number(t)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Unlimited';
