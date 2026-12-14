@@ -50,12 +50,18 @@ async function iptvProxy(req) {
     // CDN paths are not necessarily named .ts/.m4s or /segment/.
     if(!iptvTarget(current,true)) { const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","redirect-blocked");return new Response("Blocked upstream redirect",{status:403,headers:h}); }
     const headers=new Headers();
-    // Preserve the browser's normal playback identity and negotiation headers.
-    // Some IPTV providers reject media requests that arrive with Cloudflare's
-    // default fetch identity instead of the actual browser User-Agent.
-    for(const h of ["Range","Accept","User-Agent","Accept-Language"]){
-      const v=req.headers.get(h);
-      if(v)headers.set(h,v);
+    // Xtream-style account API endpoints are commonly called by Android apps
+    // using OkHttp. Use that identity only for player_api.php requests; leave
+    // media playback headers and all other providers/routes unchanged.
+    const apiRequest=new URL(current).pathname.toLowerCase().endsWith("/player_api.php");
+    if(apiRequest){
+      headers.set("Accept","application/json");
+      headers.set("User-Agent","okhttp/4.12.0");
+    } else {
+      for(const h of ["Range","Accept","User-Agent","Accept-Language"]){
+        const v=req.headers.get(h);
+        if(v)headers.set(h,v);
+      }
     }
     let upstream;
     try {
