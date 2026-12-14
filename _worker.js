@@ -53,11 +53,17 @@ async function iptvProxy(req) {
     // Xtream-style account API endpoints are commonly called by Android apps
     // using OkHttp. Use that identity only for player_api.php requests; leave
     // media playback headers and all other providers/routes unchanged.
-    const apiRequest=new URL(current).pathname.toLowerCase().endsWith("/player_api.php");
-    if(apiRequest){
+    const apiUrl=new URL(current);
+    const apiRequest=apiUrl.pathname.toLowerCase().endsWith("/player_api.php");
+    const host=apiUrl.hostname.toLowerCase();
+    const ck24Host=host==="ck24.ws" || host.endsWith(".ck24.ws");
+    if(apiRequest && ck24Host){
+      // CK24 requires the Android-style API identity; keep it scoped to CK24.
       headers.set("Accept","application/json");
       headers.set("User-Agent","okhttp/4.12.0");
     } else {
+      // Other providers, including onionrouter.xyz, receive the browser's
+      // original request headers rather than CK24's provider-specific identity.
       for(const h of ["Range","Accept","User-Agent","Accept-Language"]){
         const v=req.headers.get(h);
         if(v)headers.set(h,v);
