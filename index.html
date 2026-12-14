@@ -296,12 +296,8 @@ function launchExternalPlayer(url){
 }
 function addExternalPlayer(url,ext){
   $('eps').textContent='';
-  externalMovieUrl=url;externalMovieExt=String(ext||'').toLowerCase();
-  if(externalMovieExt!=='mkv')return;
-  const row=document.createElement('div');row.className='row';
-  const b=document.createElement('button');b.type='button';b.textContent='Open in VLC';b.onclick=()=>launchExternalPlayer(url);
-  const note=document.createElement('small');note.textContent='Requires VLC. Your provider stream link is handed directly to VLC.';
-  row.append(b);$('eps').append(row,note);
+  externalMovieUrl=url;
+  externalMovieExt=String(ext||'').toLowerCase();
 }
 function play(url,title,alt,info){
   externalMovieUrl=null;externalMovieExt='';
