@@ -141,7 +141,17 @@ async function api(action,extra){
   const p=new URLSearchParams({username:S.u,password:S.p});
   if(action)p.set('action',action);
   for(const k in (extra||{}))p.set(k,extra[k]);
-  const r=await fetch(viaProxy(S.srv+'/player_api.php?'+p),{headers:{'Accept':'application/json'}});
+  const endpoint=S.srv+'/player_api.php?'+p;
+  // Try the provider directly first when it permits browser CORS. If the
+  // provider blocks browser access, retain the Friends proxy as the fallback.
+  let r;
+  try {
+    r=await fetch(endpoint,{headers:{'Accept':'application/json'}});
+    if(r.ok)return r.json();
+  } catch(e) {
+    // Cross-origin/CORS failures fall through to the established proxy route.
+  }
+  r=await fetch(viaProxy(endpoint),{headers:{'Accept':'application/json'}});
   if(!r.ok){
     const stage=r.headers.get('X-IPTV-Proxy-Stage');
     const detail=stage==='redirect-blocked'?' (Friends proxy blocked a provider redirect)':stage==='upstream-response'?' (Ck24/provider returned the error)':' (source not identified; proxy may not be updated yet)';
