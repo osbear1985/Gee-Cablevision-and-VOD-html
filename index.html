@@ -116,11 +116,6 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
 <video id="v" controls playsinline></video>
 <p class="msg" id="pmsg" role="status"></p>
-<div id="vlcFallback" hidden style="margin:12px 0;padding:12px;border:1px solid var(--glow);border-radius:10px;background:var(--panel)">
-  <p id="vlcFallbackNote" class="msg" role="status"></p>
-  <button type="button" id="vlcFallbackButton">Open failed movie in VLC</button>
-</div>
-<div id="eps"></div>
 </div>
 </div>
 
@@ -256,15 +251,6 @@ function next(){
     if(nativeUrl && window.GeeNative && typeof window.GeeNative.playExoPlayer==='function'){
       try{window.GeeNative.playExoPlayer(nativeUrl,nativeTitle)}catch(e){}
     }
-    if(externalMovieUrl){
-      $('vlcFallback').hidden=false;
-      $('vlcFallbackNote').textContent='Android ExoPlayer has been started. If it cannot play this file, you can still open it in VLC.';
-      $('vlcFallbackButton').textContent='Open failed movie in VLC';
-    }else if(externalLiveUrl){
-      $('vlcFallback').hidden=false;
-      $('vlcFallbackNote').textContent='Android ExoPlayer has been started. If it cannot play this channel, you can still open it in VLC.';
-      $('vlcFallbackButton').textContent='Open channel in VLC';
-    }
     return;
   }
   killEng();const g=gen;
@@ -302,19 +288,6 @@ function noSound(){
 }
 v.onplaying=()=>{clearTimeout(aw);aw=setTimeout(noSound,5000)};
 let externalMovieUrl=null,externalMovieExt='',externalLiveUrl=null;
-function launchExternalPlayer(url){
-  const ua=navigator.userAgent||'';
-  if(/iPhone|iPad|iPod/i.test(ua)){
-    window.location.href='vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(url);
-  }else if(/Android/i.test(ua)){
-    try{
-      const u=new URL(url);
-      window.location.href='intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type=video/*;end';
-    }catch(e){window.open(url,'_blank','noopener')}
-  }else{
-    window.open(url,'_blank','noopener');
-  }
-}
 function addExternalPlayer(url,ext){
   $('eps').textContent='';
   externalMovieUrl=url;
@@ -323,15 +296,14 @@ function addExternalPlayer(url,ext){
 function play(url,title,alt,info){
   externalMovieUrl=null;externalMovieExt='';
   addExternalPlayer(url,info&&info.ext);
-  $('vlcFallback').hidden=true;
   playbackDiagnostics=[];if(info)playbackDiagnostics.push('Provider metadata: stream_type='+(info.st||'not supplied')+', direct_source='+(info.ds?'yes':'no')+(info.ext?', extension='+info.ext:''));curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
   tries=[nat(viaProxy(url),t)];if(alt)tries.push(viaHls(viaProxy(alt),t,'Trying a compatible stream…'));
-  failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app or an external player.';
+  failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app.';
   next();
 }
 function playLive(it){
-  externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('vlcFallback').hidden=true;
+  externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;
   playbackDiagnostics=[];playbackDiagnostics.push('Provider metadata: stream_type='+(it.st||'not supplied')+', direct_source='+(it.ds?'yes':'no'));curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
   const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
   const directHls=b+'.m3u8';
@@ -440,8 +412,7 @@ async function openItem(it){
     });
   }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
 }
-$('vlcFallbackButton').onclick=()=>{if(externalMovieUrl)launchExternalPlayer(externalMovieUrl);else if(externalLiveUrl)launchExternalPlayer(externalLiveUrl)};
-function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('vlcFallback').hidden=true;$('pm').hidden=true}
+function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
 $('pc').onclick=closePlayer;
 
 const fmt=t=>t?new Date(Number(t)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Unlimited';
