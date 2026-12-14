@@ -250,13 +250,19 @@ function next(){
   if(!a){
     const detail=playbackDiagnostics.length?'\\nDiagnostics: '+playbackDiagnostics.join(' | '):'';
     say($('pmsg'),failMsg+detail,true);
-    if(externalMovieExt==='mkv'&&externalMovieUrl){
+    let nativeUrl=null,nativeTitle=$('pt').textContent;
+    if(externalMovieUrl){nativeUrl=externalMovieUrl}
+    else if(externalLiveUrl){nativeUrl=externalLiveUrl}
+    if(nativeUrl && window.GeeNative && typeof window.GeeNative.playExoPlayer==='function'){
+      try{window.GeeNative.playExoPlayer(nativeUrl,nativeTitle)}catch(e){}
+    }
+    if(externalMovieUrl){
       $('vlcFallback').hidden=false;
-      $('vlcFallbackNote').textContent='This movie could not play in the browser. Tap once to hand it to VLC; browsers do not allow websites to launch another app automatically.';
+      $('vlcFallbackNote').textContent='Android ExoPlayer has been started. If it cannot play this file, you can still open it in VLC.';
       $('vlcFallbackButton').textContent='Open failed movie in VLC';
     }else if(externalLiveUrl){
       $('vlcFallback').hidden=false;
-      $('vlcFallbackNote').textContent='This channel could not play in the browser. Tap once to open the channel directly in VLC.';
+      $('vlcFallbackNote').textContent='Android ExoPlayer has been started. If it cannot play this channel, you can still open it in VLC.';
       $('vlcFallbackButton').textContent='Open channel in VLC';
     }
     return;
