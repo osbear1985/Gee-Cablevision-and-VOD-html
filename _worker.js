@@ -44,10 +44,11 @@ async function iptvProxy(req) {
   const incoming=new URL(req.url), target=incoming.searchParams.get("url");
   if(!target || !iptvTarget(target)) return new Response("Invalid IPTV URL",{status:400,headers:cors});
   let current=target;
-  const originalHost=new URL(target).hostname.toLowerCase();
   for(let i=0;i<6;i++){
-    const sameHost=new URL(current).hostname.toLowerCase()===originalHost;
-    if(!iptvTarget(current,sameHost)) { const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","redirect-blocked");return new Response("Blocked upstream redirect",{status:403,headers:h}); }
+    // The initial URL is restricted to known IPTV routes above. After that,
+    // allow a provider redirect to a public CDN's arbitrary segment path;
+    // CDN paths are not necessarily named .ts/.m4s or /segment/.
+    if(!iptvTarget(current,true)) { const h=new Headers(cors);h.set("X-IPTV-Proxy-Stage","redirect-blocked");return new Response("Blocked upstream redirect",{status:403,headers:h}); }
     const headers=new Headers();
     // Preserve the browser's normal playback identity and negotiation headers.
     // Some IPTV providers reject media requests that arrive with Cloudflare's
