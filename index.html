@@ -250,7 +250,7 @@ function next(){
     if(externalMovieUrl){nativeUrl=externalMovieUrl}
     else if(externalLiveUrl){nativeUrl=externalLiveUrl}
     if(nativeUrl && window.GeeNative && typeof window.GeeNative.playExoPlayer==='function'){
-      try{window.GeeNative.playExoPlayer(nativeUrl,nativeTitle)}catch(e){}
+      try{const live=lastLive?S.list.filter(x=>x.t==='l'):[];const channels=live.map(it=>({url:`${S.srv}/live/${S.u}/${S.p}/${it.id}.ts`,title:it.name}));const idx=lastLive?live.findIndex(x=>x.id===lastLive.id):0;window.GeeNative.playExoPlayer(nativeUrl,nativeTitle,JSON.stringify(channels),idx)}catch(e){}
     }
     return;
   }
