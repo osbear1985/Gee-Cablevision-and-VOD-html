@@ -326,8 +326,8 @@ function applyAspectRatio(){
   if(expanded&&(mode.ratio==='16 / 9'||mode.ratio==='4 / 3')){
     const w=mode.ratio==='16 / 9'?'16 / 9':'4 / 3';
     const h=mode.ratio==='16 / 9'?'9 / 16':'3 / 4';
-    v.style.width='min(100vw, calc(100vh * '+w+'))';
-    v.style.height='min(100vh, calc(100vw * '+h+'))';
+    v.style.width=mode.ratio==='16 / 9'?'min(100vw, 177.7778vh)':'min(100vw, 133.3333vh)';
+    v.style.height=mode.ratio==='16 / 9'?'min(100vh, 56.25vw)':'min(100vh, 75vw)';
     v.style.aspectRatio=mode.ratio;
   }else if(expanded){
     v.style.width='100%';v.style.height='100%';v.style.aspectRatio='auto';
