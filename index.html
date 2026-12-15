@@ -45,7 +45,16 @@ nav button[aria-pressed=true]{background:linear-gradient(#1469b5,#0d4378);border
 .empty{padding:30px clamp(14px,3vw,32px);color:var(--muted)}
 .modal{position:fixed;inset:0;background:rgba(2,10,20,.92);overflow:auto;padding:clamp(12px,3vw,32px);z-index:5}
 .panel{max-width:960px;margin:0 auto}
-.panel video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px rgba(42,168,255,.25)}
+.video-wrap{position:relative;width:100%;background:#000;border-radius:12px;overflow:hidden}
+.video-wrap video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px rgba(42,168,255,.25);object-fit:contain}
+#expandVideo{position:absolute;right:12px;bottom:48px;z-index:3;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.45);border-radius:8px;background:rgba(0,0,0,.58);color:#fff;box-shadow:none;font-size:22px;line-height:1;opacity:.72}
+#expandVideo:focus-visible,#expandVideo:hover{opacity:1;background:rgba(0,0,0,.82)}
+#pm.player-expanded{padding:0;overflow:hidden;background:#000;z-index:20}
+#pm.player-expanded .panel{width:100%;height:100%;max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;background:#000}
+#pm.player-expanded .top,#pm.player-expanded #pmsg,#pm.player-expanded #eps{display:none!important}
+#pm.player-expanded .video-wrap{width:100%;height:100%;border-radius:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#pm.player-expanded .video-wrap video{width:100%;height:100%;max-height:100%;aspect-ratio:auto;object-fit:contain;border:0;border-radius:0;box-shadow:none}
+#pm.player-expanded #expandVideo{right:14px;bottom:14px;opacity:.38}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .top h2{flex:1;margin:0;font-size:1.2rem;font-weight:500}
 #eps{margin-top:14px}
@@ -114,7 +123,7 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
 <div class="panel">
 <div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
-<video id="v" controls playsinline></video>
+<div class="video-wrap"><video id="v" controls playsinline></video><button id="expandVideo" type="button" aria-label="Expand video" title="Expand video">⛶</button></div>
 <p class="msg" id="pmsg" role="status"></p>
 <div id="eps"></div>
 </div>
@@ -413,8 +422,15 @@ async function openItem(it){
     });
   }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
 }
-function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
+function closePlayer(){killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').classList.remove('player-expanded');$('pm').hidden=true}
 $('pc').onclick=closePlayer;
+function toggleVideoExpanded(){
+  const expanded=$('pm').classList.toggle('player-expanded');
+  $('expandVideo').textContent=expanded?'⛶':'⛶';
+  $('expandVideo').setAttribute('aria-label',expanded?'Exit expanded video':'Expand video');
+  $('expandVideo').title=expanded?'Exit expanded video':'Expand video';
+}
+$('expandVideo').onclick=toggleVideoExpanded;
 
 const fmt=t=>t?new Date(Number(t)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Unlimited';
 $('acct').onclick=()=>{
