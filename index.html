@@ -76,6 +76,8 @@ dt{color:var(--muted)}dd{margin:0}
 .guide-cats button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px}
 .guide-preview,.guide-info,.guide-epg{background:rgba(8,24,42,.9);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;overflow:hidden}
 .guide-preview{position:relative;display:flex;align-items:center;justify-content:center;background:#000;padding:0;cursor:pointer}
+/* The preview itself remains tappable; hide any decorative full-screen label. */
+.guide-preview::after,.guide-preview .open-fullscreen-label,.guide-preview .preview-open-label{display:none!important;content:none!important}
 #guidePreviewSlot{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 #guidePreviewSlot video{width:100%;height:100%;max-height:32vh;object-fit:contain;background:#000;border:0;border-radius:0;box-shadow:none;aspect-ratio:16/9}
 
@@ -359,7 +361,11 @@ function play(url,title,alt,info){
   addExternalPlayer(url,info&&info.ext);
   playbackDiagnostics=[];if(info)playbackDiagnostics.push('Provider metadata: stream_type='+(info.st||'not supplied')+', direct_source='+(info.ds?'yes':'no')+(info.ext?', extension='+info.ext:''));curUrl=url;lastLive=null;$('pt').textContent=title;say($('pmsg'),'');
   const t=LS.get('gee-pos:'+url,0);
-  tries=[nat(viaProxy(url),t)];if(alt)tries.push(viaHls(viaProxy(alt),t,'Trying a compatible stream…'));
+  // Prefer the provider's original media URL. Native video playback can
+  // issue byte-range requests directly, which is important for timeline seeking.
+  // Keep the Friends proxy and HLS routes as fallbacks for providers that block it.
+  tries=[nat(url,t),nat(viaProxy(url),t)];
+  if(alt){tries.push(viaHls(alt,t,'Trying the compatible HLS stream…'));tries.push(viaHls(viaProxy(alt),t,'Trying the compatible stream through the proxy…'));}
   failMsg='This file could not be played in the browser. MP4 plays best; some MKV files (HEVC video, AC3/DTS audio) need the Android app.';
   next();
 }
