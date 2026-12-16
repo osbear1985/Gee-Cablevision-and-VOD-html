@@ -167,7 +167,7 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
 <div class="panel">
 <div class="top"><h2 id="pt"></h2><div class="row"><button class="ghost" id="castOriginal" type="button" aria-label="Cast this stream to a TV">Cast</button><button class="ghost" id="pc" type="button">Close</button></div></div>
-<div class="video-wrap"><video id="v" controls playsinline></video><button class="player-mini-toggle" id="playerMiniToggle" type="button" aria-label="Return live stream to guide preview" title="Minimize to guide">↙</button></div>
+<div class="video-wrap"><video id="v" controls playsinline></video><button class="player-mini-toggle" id="playerMiniToggle" type="button" hidden aria-label="Return live stream to guide preview" title="Minimize to guide">↙</button></div>
 <p class="msg" id="pmsg" role="status"></p>
 <div id="eps"></div>
 </div>
@@ -464,7 +464,7 @@ async function buildGuide(){
   if(guideSelected&&!l.some(x=>x.id===guideSelected.id))guideSelected=null;
   if(!guideSelected&&l.length)showGuideSelection(l[0],null);
 }
-$('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
+$('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('playerMiniToggle').hidden=false;$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
 $('playerMiniToggle').onclick=()=>{
   if(!lastLive||!guideSelected)return;
   $('guidePreviewSlot').appendChild(v);
@@ -502,7 +502,7 @@ async function openItem(it){
     });
   }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
 }
-function closePlayer(){setPlaybackImmersive(false);killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();if(guideReturn){$('pm').hidden=true;$('gm').hidden=false;$('guidePreviewSlot').appendChild(v);guideReturn=false;return;}v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
+function closePlayer(){$('playerMiniToggle').hidden=true;setPlaybackImmersive(false);killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();if(guideReturn){$('pm').hidden=true;$('gm').hidden=false;$('guidePreviewSlot').appendChild(v);guideReturn=false;return;}v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
 $('castOriginal').onclick=()=>{const url=externalMovieUrl||externalLiveUrl||curUrl;if(!url){say($('pmsg'),'Start a stream before casting.',true);return}if(window.GeeNative&&typeof window.GeeNative.castMedia==='function'){try{window.GeeNative.castMedia(url,$('pt').textContent,!!lastLive)}catch(e){say($('pmsg'),'Could not open Cast controls.',true)}}else{say($('pmsg'),'Casting is available in the Android app.',true)}};
 $('pc').onclick=closePlayer;
 
