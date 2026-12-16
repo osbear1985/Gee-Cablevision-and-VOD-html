@@ -46,6 +46,9 @@ nav button[aria-pressed=true]{background:linear-gradient(#1469b5,#0d4378);border
 .modal{position:fixed;inset:0;background:rgba(2,10,20,.92);overflow:auto;padding:clamp(12px,3vw,32px);z-index:5}
 .panel{max-width:960px;margin:0 auto}
 .video-wrap{position:relative;width:100%;background:#000;border-radius:12px;overflow:hidden}
+.player-mini-toggle{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;padding:0;border-radius:8px;background:rgba(2,10,20,.58);border:1px solid rgba(127,163,194,.28);color:#bfeaff;box-shadow:none;font-size:1.15rem;opacity:.38;transition:opacity .15s ease}
+.player-mini-toggle:hover,.player-mini-toggle:focus-visible{opacity:.95}
+.player-mini-toggle[hidden]{display:none!important}
 .video-wrap video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px rgba(42,168,255,.25);object-fit:contain}
 
 .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -89,9 +92,6 @@ dt{color:var(--muted)}dd{margin:0}
 .epg-program{flex:1;min-width:115px;text-align:left;white-space:normal;overflow:hidden;text-overflow:ellipsis;padding:8px;background:#0b2744;border:1px solid #16406a;box-shadow:none;font-size:.82rem}
 .epg-program.now{border-color:var(--glow);background:#10395b}
 .epg-program small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
-#seekTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-#seekTools input{width:150px}
-#seekTools button{padding:9px 12px}
 @media(max-width:800px){.guide-shell{grid-template-columns:110px minmax(0,1fr);grid-template-rows:180px auto auto}.guide-cats{grid-row:1 / 4}.guide-preview{grid-column:2;min-height:150px}.guide-info{grid-column:2}.guide-epg{grid-column:2}.epg-head,.epg-row{grid-template-columns:125px minmax(0,1fr)}}
 
 /* Build 66 refinement: use the full landscape screen like a TV guide. */
@@ -167,7 +167,7 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
 <div class="panel">
 <div class="top"><h2 id="pt"></h2><div class="row"><button class="ghost" id="castOriginal" type="button" aria-label="Cast this stream to a TV">Cast</button><button class="ghost" id="pc" type="button">Close</button></div></div>
-<div class="video-wrap"><video id="v" controls playsinline></video></div><div id="seekTools"><label for="gotoTime">Go to time</label><input id="gotoTime" type="text" inputmode="numeric" placeholder="HH:MM:SS" aria-label="Go to time"><button class="ghost" id="gotoApply" type="button">Go</button><span class="msg" id="seekMsg" role="status"></span></div>
+<div class="video-wrap"><video id="v" controls playsinline></video><button class="player-mini-toggle" id="playerMiniToggle" type="button" aria-label="Return live stream to guide preview" title="Minimize to guide">↙</button></div>
 <p class="msg" id="pmsg" role="status"></p>
 <div id="eps"></div>
 </div>
@@ -465,11 +465,16 @@ async function buildGuide(){
   if(!guideSelected&&l.length)showGuideSelection(l[0],null);
 }
 $('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
+$('playerMiniToggle').onclick=()=>{
+  if(!lastLive||!guideSelected)return;
+  $('guidePreviewSlot').appendChild(v);
+  $('pm').hidden=true;
+  $('gm').hidden=false;
+  guideReturn=false;
+};
 
 $('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true;guideReturn=false;if(v.parentElement!==document.querySelector('.video-wrap'))document.querySelector('.video-wrap').appendChild(v);v.pause();};
 v.ontimeupdate=()=>{if(curUrl&&!v.seeking&&Date.now()-lastSave>1000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
-function parseGoTime(value){const p=value.trim().split(':').map(Number);if(!p.length||p.some(x=>!Number.isFinite(x)||x<0))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];if(p.length===1)return p[0];return null}
-$('gotoApply').onclick=()=>{const t=parseGoTime($('gotoTime').value);if(t===null){say($('seekMsg'),'Enter time as HH:MM:SS.',true);return}if(!Number.isFinite(v.duration)||v.duration<=0){say($('seekMsg'),'This stream does not expose a seekable timeline.',true);return}if(t>v.duration){say($('seekMsg'),'That time is beyond the available video length.',true);return}try{v.currentTime=t;LS.set('gee-pos:'+curUrl,t);say($('seekMsg'),'Jumped to '+$('gotoTime').value,false)}catch(e){say($('seekMsg'),'Could not seek to that time.',true)}};
 v.addEventListener('seeked',()=>{if(curUrl&&Number.isFinite(v.currentTime))LS.set('gee-pos:'+curUrl,v.currentTime)});
 
 
