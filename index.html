@@ -396,7 +396,9 @@ let guideSelected=null,guideReturn=false;
 function openGuide(){
   if(S.tab!=='l'&&S.tab!=='f')setTab('l');
   glim=80;$('gm').scrollTop=0;$('gm').hidden=false;
-  $('guidePreviewSlot').appendChild(v);buildGuide();
+  $('guidePreviewSlot').appendChild(v);
+  if(guideSelected&&S.list.some(x=>x.t==='l'&&x.id===guideSelected.id))playLive(guideSelected);
+  buildGuide();
 }
 function showGuideSelection(it,program){
   guideSelected=it;
