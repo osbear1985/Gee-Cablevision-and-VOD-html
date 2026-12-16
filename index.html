@@ -439,11 +439,11 @@ async function buildGuide(){
 $('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
 
 $('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true;guideReturn=false;if(v.parentElement!==document.querySelector('.video-wrap'))document.querySelector('.video-wrap').appendChild(v);v.pause();};
-v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>1000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
+v.ontimeupdate=()=>{if(curUrl&&!v.seeking&&Date.now()-lastSave>1000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
 function parseGoTime(value){const p=value.trim().split(':').map(Number);if(!p.length||p.some(x=>!Number.isFinite(x)||x<0))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];if(p.length===1)return p[0];return null}
 $('gotoApply').onclick=()=>{const t=parseGoTime($('gotoTime').value);if(t===null){say($('seekMsg'),'Enter time as HH:MM:SS.',true);return}if(!Number.isFinite(v.duration)||v.duration<=0){say($('seekMsg'),'This stream does not expose a seekable timeline.',true);return}if(t>v.duration){say($('seekMsg'),'That time is beyond the available video length.',true);return}try{v.currentTime=t;LS.set('gee-pos:'+curUrl,t);say($('seekMsg'),'Jumped to '+$('gotoTime').value,false)}catch(e){say($('seekMsg'),'Could not seek to that time.',true)}};
 v.addEventListener('seeked',()=>{if(curUrl&&Number.isFinite(v.currentTime))LS.set('gee-pos:'+curUrl,v.currentTime)});
-v.addEventListener('seeking',()=>{if(curUrl&&Number.isFinite(v.currentTime))LS.set('gee-pos:'+curUrl,v.currentTime)});
+
 
 async function openItem(it){
   $('pm').hidden=false;$('eps').textContent='';
