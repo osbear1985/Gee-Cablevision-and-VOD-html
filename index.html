@@ -95,9 +95,9 @@ dt{color:var(--muted)}dd{margin:0}
 @media(max-width:800px){.guide-shell{grid-template-columns:110px minmax(0,1fr);grid-template-rows:180px auto auto}.guide-cats{grid-row:1 / 4}.guide-preview{grid-column:2;min-height:150px}.guide-info{grid-column:2}.guide-epg{grid-column:2}.epg-head,.epg-row{grid-template-columns:125px minmax(0,1fr)}}
 
 /* Build 66 refinement: use the full landscape screen like a TV guide. */
-@media (orientation:landscape) and (max-height:650px){
-  #gm{padding:8px;overflow:hidden}
-  #gm .panel{width:100%;max-width:none;height:100%;margin:0;display:flex;flex-direction:column}
+@media (orientation:landscape) and (max-height:900px){
+  #gm{padding:8px;overflow:hidden;height:100dvh}
+  #gm .panel{width:100%;max-width:none;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);margin:0;display:flex;flex-direction:column;overflow:hidden}
   #gm .top{flex:none;margin:0 4px 8px}
   #gm .guide-shell{
     flex:1;min-height:0;width:100%;max-width:none;
