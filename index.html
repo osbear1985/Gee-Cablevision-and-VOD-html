@@ -142,7 +142,7 @@ dt{color:var(--muted)}dd{margin:0}
 
 <div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
 <div class="panel">
-<div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
+<div class="top"><h2 id="pt"></h2><div class="row"><button class="ghost" id="castOriginal" type="button" aria-label="Cast this stream to a TV">Cast</button><button class="ghost" id="pc" type="button">Close</button></div></div>
 <div class="video-wrap"><video id="v" controls playsinline></video></div><div id="seekTools"><label for="gotoTime">Go to time</label><input id="gotoTime" type="text" inputmode="numeric" placeholder="HH:MM:SS" aria-label="Go to time"><button class="ghost" id="gotoApply" type="button">Go</button><span class="msg" id="seekMsg" role="status"></span></div>
 <p class="msg" id="pmsg" role="status"></p>
 <div id="eps"></div>
@@ -472,6 +472,7 @@ async function openItem(it){
   }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
 }
 function closePlayer(){setPlaybackImmersive(false);killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();if(guideReturn){$('pm').hidden=true;$('gm').hidden=false;$('guidePreviewSlot').appendChild(v);guideReturn=false;return;}v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
+$('castOriginal').onclick=()=>{const url=externalMovieUrl||externalLiveUrl||curUrl;if(!url){say($('pmsg'),'Start a stream before casting.',true);return}if(window.GeeNative&&typeof window.GeeNative.castMedia==='function'){try{window.GeeNative.castMedia(url,$('pt').textContent,!!lastLive)}catch(e){say($('pmsg'),'Could not open Cast controls.',true)}}else{say($('pmsg'),'Casting is available in the Android app.',true)}};
 $('pc').onclick=closePlayer;
 
 const fmt=t=>t?new Date(Number(t)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Unlimited';
