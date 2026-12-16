@@ -47,6 +47,9 @@ nav button[aria-pressed=true]{background:linear-gradient(#1469b5,#0d4378);border
 .panel{max-width:960px;margin:0 auto}
 .video-wrap{position:relative;width:100%;background:#000;border-radius:12px;overflow:hidden}
 .video-wrap video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 40px rgba(42,168,255,.25);object-fit:contain}
+.cast-overlay{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:9px;border:1px solid rgba(191,234,255,.28);border-radius:50%;background:rgba(2,10,20,.58);box-shadow:none;opacity:.48;z-index:2}
+.cast-overlay svg{display:block;width:100%;height:100%;fill:var(--core)}
+.cast-overlay:active,.cast-overlay:focus-visible{opacity:.95}
 
 .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .top h2{flex:1;margin:0;font-size:1.2rem;font-weight:500}
@@ -116,7 +119,7 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
 <div class="panel">
 <div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
-<div class="video-wrap"><video id="v" controls playsinline></video></div>
+<div class="video-wrap"><video id="v" controls playsinline></video><button class="cast-overlay" id="castOriginal" type="button" aria-label="Cast to TV" title="Cast to TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v3h3a3 3 0 0 0-3-3Zm0-5v2a6 6 0 0 1 6 6h2a8 8 0 0 0-8-8Zm0-5v2c6.08 0 11 4.92 11 11h2c0-7.18-5.82-13-13-13Zm18-3H3v2h18v14h-6v2h8V5a2 2 0 0 0-2-2Z"/></svg></button></div>
 <p class="msg" id="pmsg" role="status"></p>
 <div id="eps"></div>
 </div>
@@ -302,6 +305,15 @@ function setPlaybackImmersive(enabled){
       window.GeeNative.setImmersiveMode(!!enabled);
   }catch(e){}
 }
+function castOriginalPlayer(){
+  const url=lastLive?S.srv+'/live/'+S.u+'/'+S.p+'/'+lastLive.id+'.m3u8':curUrl;
+  const title=lastLive?lastLive.name:$('pt').textContent;
+  if(!url){say($('pmsg'),'Start a channel, movie or episode before casting.',true);return;}
+  if(window.GeeNative&&typeof window.GeeNative.castMedia==='function'){
+    try{window.GeeNative.castMedia(url,title,!!lastLive);}catch(e){say($('pmsg'),'Unable to open the Cast device list.',true);}
+  }else{say($('pmsg'),'Casting is available in the Gee Cablevision Android app.',true);}
+}
+$('castOriginal').addEventListener('click',castOriginalPlayer);
 function play(url,title,alt,info){
   setPlaybackImmersive(true);
   externalMovieUrl=null;externalMovieExt='';
