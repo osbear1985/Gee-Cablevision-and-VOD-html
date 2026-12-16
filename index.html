@@ -66,6 +66,33 @@ dt{color:var(--muted)}dd{margin:0}
 .grow .l{display:block;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grow .pg{height:3px;background:var(--line);border-radius:2px;margin-top:4px}
 .grow .pg i{display:block;height:100%;background:var(--glow);border-radius:2px}
+
+/* Build 66 landscape guide */
+.guide-shell{display:grid;grid-template-columns:170px minmax(280px,1.1fr) minmax(280px,1fr);grid-template-rows:minmax(210px,32vh) minmax(260px,1fr);gap:12px;max-width:1500px;margin:0 auto;min-height:75vh}
+.guide-cats{grid-row:1 / 3;background:rgba(8,24,42,.9);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto}
+.guide-cats button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px}
+.guide-preview,.guide-info,.guide-epg{background:rgba(8,24,42,.9);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;overflow:hidden}
+.guide-preview{position:relative;display:flex;align-items:center;justify-content:center;background:#000;padding:0;cursor:pointer}
+#guidePreviewSlot{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#guidePreviewSlot video{width:100%;height:100%;max-height:32vh;object-fit:contain;background:#000;border:0;border-radius:0;box-shadow:none;aspect-ratio:16/9}
+.guide-preview-hint{position:absolute;right:10px;bottom:10px;background:#06111fcc;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.8rem;color:var(--core);pointer-events:none}
+.guide-info h3{margin:4px 0 8px;color:var(--core)}
+.guide-info p{color:var(--muted);line-height:1.4;max-height:100px;overflow:auto}
+.guide-epg{grid-column:2 / 4;overflow:auto;padding:0}
+.epg-head,.epg-row{display:grid;grid-template-columns:180px minmax(0,1fr);min-width:640px}
+.epg-head{position:sticky;top:0;z-index:2;background:#0a2038;border-bottom:1px solid var(--line)}
+.epg-head>div{padding:10px;color:var(--core);font-size:.85rem}
+.epg-row{border-bottom:1px solid #16406a66;min-height:78px}
+.epg-channel{display:flex;align-items:center;gap:8px;padding:8px;border-right:1px solid var(--line);position:sticky;left:0;background:#08182a;z-index:1;text-align:left;box-shadow:none}
+.epg-channel img{width:38px;height:38px;object-fit:contain;flex:none}
+.epg-programs{display:flex;gap:6px;padding:7px;min-width:0}
+.epg-program{flex:1;min-width:115px;text-align:left;white-space:normal;overflow:hidden;text-overflow:ellipsis;padding:8px;background:#0b2744;border:1px solid #16406a;box-shadow:none;font-size:.82rem}
+.epg-program.now{border-color:var(--glow);background:#10395b}
+.epg-program small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+#seekTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#seekTools input{width:150px}
+#seekTools button{padding:9px 12px}
+@media(max-width:800px){.guide-shell{grid-template-columns:110px minmax(0,1fr);grid-template-rows:180px auto auto}.guide-cats{grid-row:1 / 4}.guide-preview{grid-column:2;min-height:150px}.guide-info{grid-column:2}.guide-epg{grid-column:2}.epg-head,.epg-row{grid-template-columns:125px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -109,14 +136,14 @@ dt{color:var(--muted)}dd{margin:0}
 <div class="modal" id="gm" hidden role="dialog" aria-modal="true" aria-label="TV guide">
 <div class="panel">
 <div class="top"><h2>TV guide</h2><button class="ghost" id="gc" type="button">Close</button></div>
-<div id="gl"></div>
+<div class="guide-shell"><aside class="guide-cats" id="guideCats"></aside><button class="guide-preview" id="guidePreview" type="button" aria-label="Open live preview full screen"><div id="guidePreviewSlot"></div><span class="guide-preview-hint">Open full screen</span></button><section class="guide-info"><h3 id="guideProgramTitle">Choose a channel</h3><div id="guideProgramTime" class="msg"></div><p id="guideProgramDesc">Select a channel or program below to preview live TV.</p></section><section class="guide-epg"><div id="gl"></div></section></div>
 </div>
 </div>
 
 <div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="Player">
 <div class="panel">
 <div class="top"><h2 id="pt"></h2><button class="ghost" id="pc" type="button">Close</button></div>
-<div class="video-wrap"><video id="v" controls playsinline></video></div>
+<div class="video-wrap"><video id="v" controls playsinline></video></div><div id="seekTools"><label for="gotoTime">Go to time</label><input id="gotoTime" type="text" inputmode="numeric" placeholder="HH:MM:SS" aria-label="Go to time"><button class="ghost" id="gotoApply" type="button">Go</button><span class="msg" id="seekMsg" role="status"></span></div>
 <p class="msg" id="pmsg" role="status"></p>
 <div id="eps"></div>
 </div>
@@ -365,40 +392,59 @@ function step(it,d){
   const l=S.list.filter(x=>x.t==='l'),i=l.findIndex(x=>x.id===it.id);
   if(i>=0)playLive(l[(i+d+l.length)%l.length]);
 }
+let guideSelected=null,guideReturn=false;
 function openGuide(){
   if(S.tab!=='l'&&S.tab!=='f')setTab('l');
-  glim=40;$('gm').scrollTop=0;buildGuide();$('gm').hidden=false;
+  glim=80;$('gm').scrollTop=0;$('gm').hidden=false;
+  $('guidePreviewSlot').appendChild(v);buildGuide();
 }
-function buildGuide(){
-  const gl=$('gl'),y=$('gm').scrollTop;gl.textContent='';
-  if(gio)gio.disconnect();
-  gio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){gio.unobserve(e.target);e.target._fill()}}),{root:$('gm'),rootMargin:'200px'});
-  const l=S.list.filter(x=>x.t==='l');
-  if(!l.length){const p=document.createElement('p');p.className='empty';p.textContent=S.tab==='f'?'No favorite channels yet.':'No channels match.';gl.appendChild(p);return}
-  l.slice(0,glim).forEach(it=>{
-    const b=document.createElement('button');b.type='button';b.className='ghost grow';
+function showGuideSelection(it,program){
+  guideSelected=it;
+  $('guideProgramTitle').textContent=program?program.title:it.name;
+  $('guideProgramTime').textContent=program?hm(program.s)+' – '+hm(program.e):'LIVE · '+it.name;
+  $('guideProgramDesc').textContent=program&&program.desc?program.desc:'Live preview · Select the picture above to expand playback.';
+  if(!lastLive||lastLive.id!==it.id)playLive(it);
+  if(v.parentElement!==$('guidePreviewSlot'))$('guidePreviewSlot').appendChild(v);
+}
+async function buildGuide(){
+  const gl=$('gl');gl.textContent='';
+  const cats=$('guideCats');cats.textContent='';
+  const all=document.createElement('button');all.type='button';all.className='ghost';all.textContent='All channels';all.onclick=()=>{S.cat='';buildGuide()};cats.appendChild(all);
+  (S.cats.l||[]).forEach(c=>{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=c.category_name;b.onclick=()=>{S.cat=String(c.category_id);buildGuide()};cats.appendChild(b)});
+  const l=S.list.filter(x=>x.t==='l'&&(!S.cat||x.cat===S.cat));
+  if(!l.length){const p=document.createElement('p');p.className='empty';p.textContent='No channels in this category.';gl.appendChild(p);return}
+  const head=document.createElement('div');head.className='epg-head';const ch=document.createElement('div');ch.textContent='CHANNEL';const tm=document.createElement('div');tm.textContent='PROGRAM GUIDE · '+new Date().toLocaleDateString();head.append(ch,tm);gl.appendChild(head);
+  const now=Date.now()/1000;
+  for(const it of l.slice(0,glim)){
+    const row=document.createElement('div');row.className='epg-row';
+    const cb=document.createElement('button');cb.type='button';cb.className='epg-channel';
     const im=document.createElement('img');im.alt='';im.loading='lazy';if(it.img)im.src=it.img;im.onerror=()=>im.removeAttribute('src');
-    const d=document.createElement('div');
-    const n=document.createElement('span');n.className='n';n.textContent=it.name;
-    const a=document.createElement('span');a.className='l';a.textContent='Loading guide…';
-    const c=document.createElement('span');c.className='l';
-    const pg=document.createElement('div');pg.className='pg';pg.hidden=true;const bi=document.createElement('i');pg.appendChild(bi);
-    d.append(n,a,c,pg);b.append(im,d);
-    b.onclick=()=>openItem(it);
-    b._fill=async()=>{
-      const p=await epg(it.id,3),t=Date.now()/1000,up=p.filter(x=>x.e>t);
-      const now=up[0]&&up[0].s<=t?up[0]:null,nx=up[now?1:0];
-      a.textContent=now?'Now '+hm(now.s)+'–'+hm(now.e)+' · '+now.title:(up.length?'No current program':'No guide data');
-      if(nx)c.textContent='Next '+hm(nx.s)+' · '+nx.title;
-      if(now){bi.style.width=Math.min(100,Math.max(0,(t-now.s)/(now.e-now.s)*100))+'%';pg.hidden=false}
-    };
-    gl.appendChild(b);gio.observe(b);
-  });
-  if(l.length>glim){const m=document.createElement('button');m.type='button';m.className='ghost more';m.textContent='Show more';m.onclick=()=>{glim+=40;buildGuide()};gl.appendChild(m)}
-  $('gm').scrollTop=y;
+    const nm=document.createElement('span');nm.textContent=it.name;cb.append(im,nm);cb.onclick=()=>showGuideSelection(it,null);
+    const programs=document.createElement('div');programs.className='epg-programs';programs.textContent='Loading…';row.append(cb,programs);gl.appendChild(row);
+    epg(it.id,8).then(items=>{
+      if(!programs.isConnected)return;programs.textContent='';
+      const future=items.filter(p=>p.e>now).slice(0,5);
+      if(!future.length){const x=document.createElement('span');x.className='msg';x.textContent='No guide data';programs.appendChild(x);return}
+      future.forEach(p=>{
+        const b=document.createElement('button');b.type='button';b.className='epg-program'+(p.s<=now&&p.e>now?' now':'');
+        b.textContent=p.title;const sm=document.createElement('small');sm.textContent=hm(p.s)+' – '+hm(p.e);b.appendChild(sm);
+        b.onclick=()=>showGuideSelection(it,p);programs.appendChild(b);
+      });
+    });
+  }
+  if(l.length>glim){const more=document.createElement('button');more.type='button';more.className='ghost more';more.textContent='Show more channels';more.onclick=()=>{glim+=80;buildGuide()};gl.appendChild(more)}
+  if(guideSelected&&!l.some(x=>x.id===guideSelected.id))guideSelected=null;
+  if(!guideSelected&&l.length)showGuideSelection(l[0],null);
 }
-$('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true};
-v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>4000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
+$('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('video-wrap');$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
+
+$('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true;guideReturn=false;if(v.parentElement!==document.querySelector('.video-wrap'))document.querySelector('.video-wrap').appendChild(v);v.pause();};
+v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>1000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
+function parseGoTime(value){const p=value.trim().split(':').map(Number);if(!p.length||p.some(x=>!Number.isFinite(x)||x<0))return null;if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];if(p.length===1)return p[0];return null}
+$('gotoApply').onclick=()=>{const t=parseGoTime($('gotoTime').value);if(t===null){say($('seekMsg'),'Enter time as HH:MM:SS.',true);return}if(!Number.isFinite(v.duration)||v.duration<=0){say($('seekMsg'),'This stream does not expose a seekable timeline.',true);return}if(t>v.duration){say($('seekMsg'),'That time is beyond the available video length.',true);return}try{v.currentTime=t;LS.set('gee-pos:'+curUrl,t);say($('seekMsg'),'Jumped to '+$('gotoTime').value,false)}catch(e){say($('seekMsg'),'Could not seek to that time.',true)}};
+v.addEventListener('seeked',()=>{if(curUrl&&Number.isFinite(v.currentTime))LS.set('gee-pos:'+curUrl,v.currentTime)});
+v.addEventListener('seeking',()=>{if(curUrl&&Number.isFinite(v.currentTime))LS.set('gee-pos:'+curUrl,v.currentTime)});
+
 async function openItem(it){
   $('pm').hidden=false;$('eps').textContent='';
   if(it.t==='l'){playLive(it);return}
@@ -423,7 +469,7 @@ async function openItem(it){
     });
   }catch(err){say($('pmsg'),'Could not load episodes: '+err.message,true)}
 }
-function closePlayer(){setPlaybackImmersive(false);killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
+function closePlayer(){setPlaybackImmersive(false);killEng();tries=[];clearTimeout(aw);lastLive=null;v.onerror=null;v.pause();if(guideReturn){$('pm').hidden=true;$('gm').hidden=false;$('guidePreviewSlot').appendChild(v);guideReturn=false;return;}v.removeAttribute('src');v.load();curUrl=null;externalMovieUrl=null;externalMovieExt='';externalLiveUrl=null;$('pm').hidden=true}
 $('pc').onclick=closePlayer;
 
 const fmt=t=>t?new Date(Number(t)*1000).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Unlimited';
