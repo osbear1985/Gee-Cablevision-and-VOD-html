@@ -436,7 +436,7 @@ async function buildGuide(){
   if(guideSelected&&!l.some(x=>x.id===guideSelected.id))guideSelected=null;
   if(!guideSelected&&l.length)showGuideSelection(l[0],null);
 }
-$('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('video-wrap');$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
+$('guidePreview').onclick=()=>{if(!guideSelected)return;guideReturn=true;$('pm').hidden=false;$('gm').hidden=true;document.querySelector('.video-wrap').appendChild(v);$('pt').textContent=guideSelected.name};
 
 $('gd').onclick=openGuide;$('gc').onclick=()=>{$('gm').hidden=true;guideReturn=false;if(v.parentElement!==document.querySelector('.video-wrap'))document.querySelector('.video-wrap').appendChild(v);v.pause();};
 v.ontimeupdate=()=>{if(curUrl&&Date.now()-lastSave>1000){lastSave=Date.now();LS.set('gee-pos:'+curUrl,v.currentTime)}};
