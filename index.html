@@ -369,7 +369,9 @@ function playLive(it){
   playbackDiagnostics=[];playbackDiagnostics.push('Provider metadata: stream_type='+(it.st||'not supplied')+', direct_source='+(it.ds?'yes':'no'));curUrl=null;lastLive=it;$('pt').textContent=it.name;say($('pmsg'),'');
   const b=`${S.srv}/live/${S.u}/${S.p}/${it.id}`;
   const directHls=b+'.m3u8';
-  externalLiveUrl=b+'.ts';
+  // Use the same provider HLS endpoint attempted by the HTML player for Cast.
+  // Sending a forced .ts URL here could mismatch the stream actually playing.
+  externalLiveUrl=directHls;
   tries=[];
   // Try a provider-direct HLS request first. Safari can use native HLS;
   // Chrome can try hls.js if the provider permits cross-origin browser access.
