@@ -69,6 +69,44 @@ dt{color:var(--muted)}dd{margin:0}
 .grow .l{display:block;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grow .pg{height:3px;background:var(--line);border-radius:2px;margin-top:4px}
 .grow .pg i{display:block;height:100%;background:var(--glow);border-radius:2px}
+
+/* Android TV / large-screen layout */
+@media (min-width: 1000px) and (orientation: landscape) {
+  #app:not([hidden]) {
+    display:grid;
+    grid-template-columns:220px minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+    align-items:start;
+  }
+  #app>header { grid-column:1 / -1; padding:20px 30px; }
+  #app>nav {
+    grid-column:1; grid-row:2 / 4;
+    display:flex; flex-direction:column; flex-wrap:nowrap;
+    gap:10px; padding:18px 14px 24px 22px;
+    position:sticky; top:0; align-self:start;
+  }
+  #app>nav button { width:100%; min-height:54px; text-align:left; padding:14px 18px; }
+  #app>.bar { grid-column:2; grid-row:2; padding:18px 28px 0; }
+  #app>#grid { grid-column:2; grid-row:3; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:18px; padding:18px 28px 30px; }
+  #app>#more { grid-column:2; }
+  .modal { padding:26px 34px; }
+  .panel { max-width:1280px; }
+  .top h2 { font-size:1.5rem; }
+  button,input,select { min-height:46px; }
+  .tile { transition:border-color .12s ease, box-shadow .12s ease, transform .12s ease; }
+  .tile:focus-visible, nav button:focus-visible, .grow:focus-visible,
+  .modal button:focus-visible, header button:focus-visible, header input:focus-visible,
+  select:focus-visible {
+    outline:3px solid #bfeaff; outline-offset:4px;
+    border-color:#bfeaff; box-shadow:0 0 0 3px rgba(42,168,255,.28),0 0 22px rgba(42,168,255,.65);
+    transform:scale(1.025); z-index:2;
+  }
+  .tile img { transition:none; }
+  .modal .video-wrap { max-width:1120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
 </style>
 </head>
 <body>
@@ -448,6 +486,43 @@ $('acct').onclick=()=>{
 };
 $('ac').onclick=()=>$('am').hidden=true;
 $('out').onclick=()=>{LS.del('gee-login');closePlayer();$('gm').hidden=true;$('app').hidden=true;$('login').hidden=false;$('pwd').value='';say($('lmsg'),'')};
+
+function focusables(){
+  return [...document.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])')]
+    .filter(el=>!el.closest('[hidden]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
+}
+function moveRemoteFocus(key){
+  const items=focusables(),cur=document.activeElement;
+  if(!items.includes(cur)){(items.find(x=>x.closest('nav'))||items[0])?.focus();return}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  let best=null,bestScore=Infinity;
+  for(const el of items){if(el===cur)continue;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-ax,dy=y-ay;
+    const primary=key==='ArrowRight'?dx:key==='ArrowLeft'?-dx:key==='ArrowDown'?dy:-dy;
+    if(primary<=4)continue;
+    const secondary=(key==='ArrowLeft'||key==='ArrowRight')?Math.abs(dy):Math.abs(dx);
+    const score=primary+secondary*2.4;
+    if(score<bestScore){best=el;bestScore=score}
+  }
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'})}
+}
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+    const t=e.target,tag=t&&t.tagName;
+    if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||tag==='VIDEO')return;
+    const active=document.activeElement;
+    if(active&&active.matches('button,input,select,[tabindex]')){
+      e.preventDefault();moveRemoteFocus(e.key);
+    }else if(e.key==='ArrowDown'||e.key==='ArrowRight'){
+      e.preventDefault();moveRemoteFocus(e.key);
+    }
+  }
+  if(e.key==='Backspace'||e.key==='BrowserBack'){
+    if(!$('pm').hidden){e.preventDefault();closePlayer()}
+    else if(!$('gm').hidden){e.preventDefault();$('gm').hidden=true}
+    else if(!$('am').hidden){e.preventDefault();$('am').hidden=true}
+  }
+},true);
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pm').hidden)closePlayer();else if(!$('gm').hidden)$('gm').hidden=true;else $('am').hidden=true}});
 
 const saved=LS.get('gee-login',null);
